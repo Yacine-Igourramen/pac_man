@@ -8,6 +8,7 @@ import os
 from pyglet.window import mouse
 pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
 pyglet.font.add_file("src/Micro5-Regular.ttf")
+pyglet.font.add_file("src/Jacquard24-Regular.ttf")
 
 class button:
     def __init__(self, name, button, label):

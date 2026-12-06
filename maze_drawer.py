@@ -170,7 +170,7 @@ maze_sheet = Sheet("maze.png", tile_map)
 
 scale = 1
 
-mg = MazeGenerator((12, 6), True)
+mg = MazeGenerator((60, 6), True)
 
 maze = mg.generate()
 

@@ -84,10 +84,11 @@ class maze_assets():
         self.main_batch = pyglet.graphics.Batch()
         self.ghost_batch = pyglet.graphics.Batch()
         ## groups to control draw order (floor below walls and pacgums)
-        self.floor_group = pyglet.graphics.Group(order=0)
-        self.wall_group = pyglet.graphics.Group(order=1)
-        self.maze_group = pyglet.graphics.Group(order=2)
-        self.ghost_group = pyglet.graphics.Group(order=2)
+        self.background = pyglet.graphics.Group(order=0)
+        self.floor_group = pyglet.graphics.Group(order=1)
+        self.wall_group = pyglet.graphics.Group(order=2)
+        self.maze_group = pyglet.graphics.Group(order=3)
+        self.ghost_group = pyglet.graphics.Group(order=3)
         ## this dictionary is gonna be used by the player to translate their position from a maze cell to screen coordinates
         self.translator = {}
         ## and this one holds the cell and the corresponding pac-gum

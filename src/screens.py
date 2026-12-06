@@ -9,6 +9,7 @@ from pyglet.window import mouse
 pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
 pyglet.font.add_file("src/Micro5-Regular.ttf")
 pyglet.font.add_file("src/Jacquard24-Regular.ttf")
+BG_COLOR = (40, 73, 60)
 
 class button:
     def __init__(self, name, button, label):
@@ -21,35 +22,50 @@ class menu_screen():
     def __init__(self, screen_w, screen_h):
         self.menu_batch = pyglet.graphics.Batch()
         self.selected = None
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.ui_group = pyglet.graphics.Group(order=1)
+        self.background = pyglet.shapes.Rectangle(
+            x=0,
+            y=0,
+            width=screen_w,
+            height=screen_h,
+            color=BG_COLOR,
+            batch=self.menu_batch,
+            group=self.bg_group
+        )
+
+        # i put every button and label on layer 1 (elf.ui_group)
         start_button = pyglet.shapes.Rectangle(
             x=(screen_w - screen_w//6) / 2,
             y=(screen_h - 50) // 1.9,
             width=screen_w//6,
             height=50,
             color=(50, 100, 200),
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         start_label = pyglet.text.Label(
             "PLAY",
             x=start_button.x+5 + start_button.width / 2,
             y=start_button.y+5 + start_button.height / 2,
             font_name="Micro 5",
-            font_size= (screen_h + screen_w)//50,
+            font_size=(screen_h + screen_w)//50,
             anchor_x="center",
             anchor_y="center",
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         self.start_button = button("start", start_button, start_label)
-        ##
+
         Exit_button = pyglet.shapes.Rectangle(
             x=(screen_w - screen_w//6) / 2,
             y=(screen_h - 50) // 2.9,
             width=screen_w//6,
             height=50,
             color=(50, 100, 200),
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
-
         Exit_label = pyglet.text.Label(
             "EXIT",
             x=Exit_button.x+5 + Exit_button.width / 2,
@@ -58,33 +74,48 @@ class menu_screen():
             font_name="Micro 5",
             anchor_x="center",
             anchor_y="center",
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         self.exit_button = button("exit", Exit_button, Exit_label)
-        ##
+
         leaderboard_button = pyglet.shapes.Rectangle(
             x=(screen_w - screen_w//6) / 2,
             y=(screen_h - 50) // 2.3,
             width=screen_w//6,
             height=50,
             color=(50, 100, 200),
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         leaderboard_label = pyglet.text.Label(
             "LEADERBOARD",
             x=leaderboard_button.x+5 + leaderboard_button.width / 2,
             y=leaderboard_button.y+5 + leaderboard_button.height / 2,
             font_name="Micro 5",
-            font_size= (screen_h + screen_w)//60,
+            font_size=(screen_h + screen_w)//60,
             anchor_x="center",
             anchor_y="center",
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         self.leaderboard_button = button("leaderboard", leaderboard_button, leaderboard_label)
-        ##
-        self.buttons = [self.exit_button, self.leaderboard_button, self.start_button]
-        self.title = pyglet.text.Label(text="PAC-MAN",font_name="Micro 5", font_size=250, color=(255, 255, 255, 255), x=screen_w//2, y=screen_h//1.3, anchor_x='center', anchor_y='center', align='center', multiline=False, batch=self.menu_batch, group=None)
 
+        self.buttons = [self.exit_button, self.leaderboard_button, self.start_button]
+        self.title = pyglet.text.Label(
+            text="PAC-MAN",
+            font_name="Micro 5",
+            font_size=250,
+            color=(255, 255, 255, 255),
+            x=screen_w//2,
+            y=screen_h//1.3,
+            anchor_x='center',
+            anchor_y='center',
+            align='center',
+            multiline=False,
+            batch=self.menu_batch,
+            group=self.ui_group
+        )
     def on_key_press(self, symbol, modifiers, parent):
         if symbol == key.W:
             if self.selected == None:
@@ -306,8 +337,17 @@ class Pause_screen():
 class Win_screen():
     def __init__(self, screen_w, screen_h):
         self.win_batch = pyglet.graphics.Batch()
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.background = pyglet.shapes.Rectangle(
+        x=0,
+        y=0,
+        width=screen_w,
+        height=screen_h,
+        color=BG_COLOR,
+        batch=self.win_batch,
+        group=self.bg_group
+    )
         self.assets = []
-        self.assets.append(pyglet.shapes.Rectangle(x=0, y=0, width=screen_w, height=screen_h, color=(0, 0, 0), batch=self.win_batch))
         self.assets.append(pyglet.text.Label(text=f'you won', font_name=None,font_size=100, color=(255, 255, 255, 255),x=screen_w//2-150,y=screen_h//2+50,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.win_batch))
         self.player_name = ""
         self.assets.append(pyglet.text.Label(text=f'enter your name', font_name=None,font_size=20, color=(255, 255, 255, 255),x=screen_w//2-100,y=screen_h//2,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.win_batch))
@@ -343,8 +383,17 @@ class Win_screen():
 class lose_screen():
     def __init__(self, screen_w, screen_h):
         self.lose_batch = pyglet.graphics.Batch()
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.background = pyglet.shapes.Rectangle(
+        x=0,
+        y=0,
+        width=screen_w,
+        height=screen_h,
+        color=BG_COLOR,
+        batch=self.lose_batch,
+        group=self.bg_group
+    )
         self.assets = []
-        self.assets.append(pyglet.shapes.Rectangle(x=0, y=0, width=screen_w, height=screen_h, color=(0, 0, 0), batch=self.lose_batch))
         self.assets.append(pyglet.text.Label(text=f'you are dead', font_name=None,font_size=100, color=(255, 255, 255, 255),x=screen_w//2-150,y=screen_h//2+50,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.lose_batch))
         self.player_name = ""
         self.assets.append(pyglet.text.Label(text=f'enter your name', font_name=None,font_size=20, color=(255, 255, 255, 255),x=screen_w//2-100,y=screen_h//2,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.lose_batch))
@@ -383,6 +432,17 @@ class leaderboard_screen():
         cell_size = (screen_h-300)//10
         self.obj = []
         offset = 0
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.background = pyglet.shapes.Rectangle(
+        x=0,
+        y=0,
+        width=screen_w,
+        height=screen_h,
+        color=BG_COLOR,
+        batch=self.lead_batch,
+        group=self.bg_group
+    )
+
         for i, score in enumerate(self.data):
             shape = pyglet.shapes.Rectangle(
                         x=(screen_w - screen_w//3) / 2,
@@ -445,7 +505,17 @@ class leaderboard_screen():
 class character_selection:
     def __init__(self, screen_w, screen_h):
         self.char_sel_batch = pyglet.graphics.Batch()
+        self.bg_group = pyglet.graphics.Group(order=0)
         self.selected = None
+        self.background = pyglet.shapes.Rectangle(
+            x=0,
+            y=0,
+            width=screen_w,
+            height=screen_h,
+            color=BG_COLOR,
+            batch=self.char_sel_batch,
+            group=self.bg_group
+        )
         ###### first button
         self.zelda = pyglet.shapes.Rectangle(
             x=screen_w//4 - 250//2,

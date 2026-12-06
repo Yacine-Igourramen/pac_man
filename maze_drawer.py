@@ -173,13 +173,13 @@ scale = 1
 mg = MazeGenerator((60, 6), True)
 
 maze = mg.generate()
-
+print("meow")
 mv = MazeVisualizer(mg.maze, scale, maze_sheet, (0,0))
+pyglet.gl.glClearColor(0.3, 0.3, 0.15, 1)
 
 @window.event
 def on_draw():
     window.clear()
-    pyglet.gl.glClearColor(0.05, 0.05, 0.15, 1)
     for s in mv.sprites:
         s.draw()
 

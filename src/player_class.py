@@ -75,7 +75,7 @@ class player():
             "left": grid[1, 0].get_texture(),
             "right": grid[0, 0].get_texture(),
         }
-        frame_duration = 0.4 # 100ms per frame
+        frame_duration = 0.3 # 100ms per frame
         self.animations = {
             "down": pyglet.image.Animation.from_image_sequence([grid[3, c] for c in range(4)], duration=frame_duration, loop=True),
             "up": pyglet.image.Animation.from_image_sequence([grid[2, c] for c in range(4)], duration=frame_duration, loop=True),
@@ -85,7 +85,7 @@ class player():
         self.offset = (maze.size - self.resting_stances["down"].width) // 2
         # ★★★ to start game in resting stance (front view)
         self.object = pyglet.sprite.Sprite(self.resting_stances["down"], x=self.cord[0] + self.offset, y=self.cord[1] + self.offset, batch=self.batch)
-        self.object.scale = 1.0
+        self.object.scale = 1
 
     def update_animation(self, moving=False):
         dir_key = self.direction if self.direction in self.animations else "down"

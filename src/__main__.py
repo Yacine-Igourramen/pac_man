@@ -198,7 +198,8 @@ def size_detector(maze):
     h_cells = len(maze)
     maze.reverse()
     ## all the cells are squares so we take the smaller side and make it the size o the square
-    size = (screen_width)//w_cells if (screen_width)//w_cells < (screen_height-100)//h_cells else (screen_height-100)//h_cells
+    ## the walls sit on the cell corners so the outer ones stick out half a cell on each side, hence the + 1
+    size = (screen_width)//(w_cells + 1) if (screen_width)//(w_cells + 1) < (screen_height-100)//(h_cells + 1) else (screen_height-100)//(h_cells + 1)
     print(size)
     return [maze, size, screen_width, screen_height]
 

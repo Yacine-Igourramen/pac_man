@@ -12,6 +12,7 @@ import json
 import time
 from screens import menu_screen, Pause_screen, Win_screen, lose_screen, GameState, leaderboard_screen, character_selection
 from maze import maze_assets
+BG_COLOR = (40, 73, 60)
 
 # i put ★★★ in front of my comments so theyre easier for u to find and read 👍🏿
 ## this is the window class

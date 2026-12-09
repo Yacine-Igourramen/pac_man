@@ -33,7 +33,6 @@ class menu_screen():
             batch=self.menu_batch,
             group=self.bg_group
         )
-
         # i put every button and label on layer 1 (elf.ui_group)
         start_button = pyglet.shapes.Rectangle(
             x=(screen_w - screen_w//6) / 2,

@@ -6,6 +6,7 @@ from pyglet.math import Mat4
 import os
 from enum import Enum, auto
 import random
+BG_COLOR = (40, 73, 60)
 
 
 class GameState(Enum):
@@ -89,6 +90,15 @@ class maze_assets():
         self.wall_group = pyglet.graphics.Group(order=2)
         self.maze_group = pyglet.graphics.Group(order=3)
         self.ghost_group = pyglet.graphics.Group(order=3)
+        self.bg= pyglet.shapes.Rectangle(
+            x=0,
+            y=0,
+            width=width,
+            height=height,
+            color=BG_COLOR,
+            batch=self.main_batch,
+            group=self.background
+        )
         ## this dictionary is gonna be used by the player to translate their position from a maze cell to screen coordinates
         self.translator = {}
         ## and this one holds the cell and the corresponding pac-gum

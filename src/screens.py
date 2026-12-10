@@ -1,4 +1,6 @@
+import random
 import pyglet
+from pyglet import gl
 from pyglet.window import key
 import json
 from maze import maze_assets, GameState
@@ -10,6 +12,60 @@ pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
 pyglet.font.add_file("src/Micro5-Regular.ttf")
 pyglet.font.add_file("src/Jacquard24-Regular.ttf")
 BG_COLOR = (40, 73, 60)
+MENU_IMAGE = "menu.png"
+## where the light specks are allowed to appear, in menu.png pixels (origin = top left corner of the picture, like in the editor)
+## (x_min, y_min, x_max, y_max)  ->  width 213 to 328, height 82 to 218
+SPECK_AREA = (240, 82, 328, 200)
+## the specks are NOT scaled, so they need to be many and live a bit longer to be seen
+SPECK_LIFETIME = 4         ## seconds one speck stays (the 3 frames are spread over this time)
+SPECK_SPAWN_EVERY = (1, 2)  ## a new speck every random time between these (seconds)
+
+
+def start_light_specks(window, batch, area, image_path='spec.png', group=None):
+
+    sheet = pyglet.image.load(image_path)
+    grid = pyglet.image.ImageGrid(sheet, rows=1, columns=3)
+
+    for frame in grid:
+        frame.anchor_x = frame.width // 2
+        frame.anchor_y = frame.height // 2
+
+    speck_anim = pyglet.image.Animation.from_image_sequence(grid, duration=SPECK_LIFETIME, loop=False)
+    active_specks = []
+    x_min, y_min, x_max, y_max = area
+
+    def spawn_speck(dt):
+        ## only draw new specks while the menu is showing, otherwise just keep waiting
+        if window.state == GameState.MENU:
+            x = random.uniform(x_min, x_max)
+            y = random.uniform(y_min, y_max)
+
+            sprite = pyglet.sprite.Sprite(speck_anim, x=x, y=y, batch=batch, group=group)
+
+            speck_data = {
+                'sprite': sprite,
+                'vx': random.uniform(-6, 6),
+                'vy': random.uniform(-12, -4)
+            }
+            active_specks.append(speck_data)
+
+            @sprite.event
+            def on_animation_end():
+                if speck_data in active_specks:
+                    active_specks.remove(speck_data)
+                sprite.delete()
+
+        pyglet.clock.schedule_once(spawn_speck, random.uniform(*SPECK_SPAWN_EVERY))
+
+    def update(dt):
+        for speck in active_specks:
+            sprite = speck['sprite']
+            ## they drift a little but never leave the area
+            sprite.x = min(max(sprite.x + speck['vx'] * dt, x_min), x_max)
+            sprite.y = min(max(sprite.y + speck['vy'] * dt, y_min), y_max)
+
+    pyglet.clock.schedule_interval(update, 1 / 60)
+    pyglet.clock.schedule_once(spawn_speck, 0.1)
 
 class button:
     def __init__(self, name, button, label):
@@ -23,20 +79,41 @@ class menu_screen():
         self.menu_batch = pyglet.graphics.Batch()
         self.selected = None
         self.bg_group = pyglet.graphics.Group(order=0)
-        self.ui_group = pyglet.graphics.Group(order=1)
-        self.background = pyglet.shapes.Rectangle(
-            x=0,
-            y=0,
-            width=screen_w,
-            height=screen_h,
-            color=BG_COLOR,
+        self.foreground = pyglet.graphics.Group(order=1) 
+        self.ui_group = pyglet.graphics.Group(order=2)
+        ## the background is menu.png, scaled up to cover the whole screen (centered, the extra is cropped)
+        menu_image = pyglet.image.load(MENU_IMAGE)
+        texture = menu_image.get_texture()
+        gl.glBindTexture(texture.target, texture.id)
+        gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_NEAREST)
+        gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_NEAREST)
+        self.bg_scale = max(screen_w / menu_image.width, screen_h / menu_image.height)
+        self.bg_x = (screen_w - menu_image.width * self.bg_scale) / 2
+        self.bg_y = (screen_h - menu_image.height * self.bg_scale) / 2
+        self.background = pyglet.sprite.Sprite(
+            menu_image,
+            x=self.bg_x,
+            y=self.bg_y,
             batch=self.menu_batch,
             group=self.bg_group
         )
+        self.background.scale = self.bg_scale
+        ## SPECK_AREA is in picture pixels from the top left, so convert it to screen pixels (y goes up in pyglet)
+        sx_min, sy_min, sx_max, sy_max = SPECK_AREA
+        self.specks_area = (
+            self.bg_x + sx_min * self.bg_scale,
+            self.bg_y + (menu_image.height - sy_max) * self.bg_scale,
+            self.bg_x + sx_max * self.bg_scale,
+            self.bg_y + (menu_image.height - sy_min) * self.bg_scale,
+        )
+        ## everything (title and buttons) is lined up on the left margin of the screen
+        margin = screen_w // 20
+        ## how far the buttons are moved down from where they were
+        drop = screen_h // 12
         # i put every button and label on layer 1 (elf.ui_group)
         start_button = pyglet.shapes.Rectangle(
-            x=(screen_w - screen_w//6) / 2,
-            y=(screen_h - 50) // 1.9,
+            x=margin,
+            y=(screen_h - 50) // 1.9 - drop,
             width=screen_w//6,
             height=50,
             color=(50, 100, 200),
@@ -57,8 +134,8 @@ class menu_screen():
         self.start_button = button("start", start_button, start_label)
 
         Exit_button = pyglet.shapes.Rectangle(
-            x=(screen_w - screen_w//6) / 2,
-            y=(screen_h - 50) // 2.9,
+            x=margin,
+            y=(screen_h - 50) // 2.9 - drop,
             width=screen_w//6,
             height=50,
             color=(50, 100, 200),
@@ -79,8 +156,8 @@ class menu_screen():
         self.exit_button = button("exit", Exit_button, Exit_label)
 
         leaderboard_button = pyglet.shapes.Rectangle(
-            x=(screen_w - screen_w//6) / 2,
-            y=(screen_h - 50) // 2.3,
+            x=margin,
+            y=(screen_h - 50) // 2.3 - drop,
             width=screen_w//6,
             height=50,
             color=(50, 100, 200),
@@ -106,15 +183,20 @@ class menu_screen():
             font_name="Micro 5",
             font_size=250,
             color=(255, 255, 255, 255),
-            x=screen_w//2,
+            x=margin,
             y=screen_h//1.3,
-            anchor_x='center',
+            anchor_x='left',
             anchor_y='center',
-            align='center',
+            align='left',
             multiline=False,
             batch=self.menu_batch,
             group=self.ui_group
         )
+
+    ## starts the specks of light on the menu only, call it once with the window
+    def start_specks(self, window):
+        start_light_specks(window, self.menu_batch, self.specks_area, group=self.foreground)
+
     def on_key_press(self, symbol, modifiers, parent):
         if symbol == key.W:
             if self.selected == None:

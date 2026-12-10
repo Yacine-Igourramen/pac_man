@@ -32,6 +32,7 @@ class GameWindow(pyglet.window.Window):
         self.health = conf.lives
         self.game_play = None ## this is the maze class
         self.menu = menu_screen(info[0][2], info[0][3]) ## this is the menu as the name say
+        self.menu.start_specks(self)
         self.pause = Pause_screen(info[0][2], info[0][3])
         self.win = Win_screen(info[0][2], info[0][3])
         self.lose = lose_screen(info[0][2], info[0][3])

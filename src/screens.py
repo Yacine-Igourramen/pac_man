@@ -15,7 +15,7 @@ BG_COLOR = (40, 73, 60)
 MENU_IMAGE = "menu.png"
 ## where the light specks are allowed to appear, in menu.png pixels (origin = top left corner of the picture, like in the editor)
 ## (x_min, y_min, x_max, y_max)  ->  width 213 to 328, height 82 to 218
-SPECK_AREA = (240, 82, 328, 200)
+SPECK_AREA = (240, 82, 328, 150)
 ## the specks are NOT scaled, so they need to be many and live a bit longer to be seen
 SPECK_LIFETIME = 4         ## seconds one speck stays (the 3 frames are spread over this time)
 SPECK_SPAWN_EVERY = (1, 2)  ## a new speck every random time between these (seconds)
@@ -116,7 +116,7 @@ class menu_screen():
             y=(screen_h - 50) // 1.9 - drop,
             width=screen_w//6,
             height=50,
-            color=(50, 100, 200),
+            color=(104, 145, 74),
             batch=self.menu_batch,
             group=self.ui_group
         )
@@ -138,7 +138,7 @@ class menu_screen():
             y=(screen_h - 50) // 2.9 - drop,
             width=screen_w//6,
             height=50,
-            color=(50, 100, 200),
+            color=(104, 145, 74),
             batch=self.menu_batch,
             group=self.ui_group
         )
@@ -160,7 +160,7 @@ class menu_screen():
             y=(screen_h - 50) // 2.3 - drop,
             width=screen_w//6,
             height=50,
-            color=(50, 100, 200),
+            color=(104, 145, 74),
             batch=self.menu_batch,
             group=self.ui_group
         )

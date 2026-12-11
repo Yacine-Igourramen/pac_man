@@ -1,10 +1,13 @@
 from ghosts import Ghost
 import pyglet
 from pyglet import shapes
+from pyglet import gl
 from pyglet.math import Mat4
 import os
 from enum import Enum, auto
 import random
+BG_COLOR = (40, 73, 60)
+WALL_TILE = 64
 
 
 class GameState(Enum):
@@ -16,6 +19,63 @@ class GameState(Enum):
     LEADER_BOARD = auto()
     CHARACTER_SELECT = auto()
 
+
+def wall_node_masks(maze):
+    """
+    walls live on the CORNERS between cells instead of taking a tile of their own.
+    for a maze of w x h cells there are (w+1) x (h+1) corners, each one gets a maze.png
+    tile chosen with the same bitmask logic as before:  1 = arm going up, 2 = right, 4 = down, 8 = left
+    a corner (i, j) is the bottom left corner of cell (row j, col i)
+    returns a dict {(i, j): mask} (corners with no wall touching them are left out)
+    """
+    h_cells = len(maze)
+    w_cells = len(maze[0])
+    ## horiz[j][i] : wall piece going from corner (i, j) to corner (i + 1, j)
+    horiz = [[False] * w_cells for _ in range(h_cells + 1)]
+    ## vert[j][i]  : wall piece going from corner (i, j) to corner (i, j + 1)
+    vert = [[False] * (w_cells + 1) for _ in range(h_cells)]
+    for c in range(h_cells):
+        for i in range(w_cells):
+            cell = maze[c][i]
+            if cell & 1:  ## north
+                horiz[c + 1][i] = True
+            if cell & 2:  ## east
+                vert[c][i + 1] = True
+            if cell & 4:  ## south
+                horiz[c][i] = True
+            if cell & 8:  ## west
+                vert[c][i] = True
+    masks = {}
+    for j in range(h_cells + 1):
+        for i in range(w_cells + 1):
+            mask = 0
+            if j < h_cells and vert[j][i]:
+                mask |= 1
+            if i < w_cells and horiz[j][i]:
+                mask |= 2
+            if j > 0 and vert[j - 1][i]:
+                mask |= 4
+            if i > 0 and horiz[j][i - 1]:
+                mask |= 8
+            if mask:
+                masks[(i, j)] = mask
+    return masks
+
+
+def load_wall_tiles():
+    """cuts maze.png (4 x 4 tiles of 64 px) into the 16 wall tiles, tile index = the bitmask"""
+    here = os.path.dirname(__file__)
+    for path in (os.path.join(here, "maze.png"), os.path.join(here, "..", "maze.png")):
+        if os.path.exists(path):
+            break
+    texture = pyglet.image.load(path).get_texture()
+    ## keep the pixel art crisp when it gets scaled
+    gl.glBindTexture(texture.target, texture.id)
+    gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_NEAREST)
+    gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_NEAREST)
+    ## same layout as the old sheet: column = mask // 4, row (from the bottom) = mask % 4
+    return [texture.get_region((v // 4) * WALL_TILE, (v % 4) * WALL_TILE, WALL_TILE, WALL_TILE) for v in range(16)]
+
 ## the maze stuff
 class maze_assets():
     def __init__(self, maze, size, width, height, num_pac_gum):
@@ -23,9 +83,20 @@ class maze_assets():
         self.main_batch = pyglet.graphics.Batch()
         self.ghost_batch = pyglet.graphics.Batch()
         ## groups to control draw order (floor below walls and pacgums)
-        self.floor_group = pyglet.graphics.Group(order=0)
-        self.maze_group = pyglet.graphics.Group(order=1)
-        self.ghost_group = pyglet.graphics.Group(order=2)
+        self.background = pyglet.graphics.Group(order=0)
+        self.floor_group = pyglet.graphics.Group(order=1)
+        self.wall_group = pyglet.graphics.Group(order=2)
+        self.maze_group = pyglet.graphics.Group(order=3)
+        self.ghost_group = pyglet.graphics.Group(order=3)
+        self.bg= pyglet.shapes.Rectangle(
+            x=0,
+            y=0,
+            width=width,
+            height=height,
+            color=BG_COLOR,
+            batch=self.main_batch,
+            group=self.background
+        )
         ## this dictionary is gonna be used by the player to translate their position from a maze cell to screen coordinates
         self.translator = {}
         ## and this one holds the cell and the corresponding pac-gum
@@ -95,17 +166,22 @@ class maze_assets():
             ## and scale it accordingly 
             self.objects[-1].scale = size / image.width
         ## we added the floors first now the walls so they're above them
+        ## walls are drawn on the cell CORNERS with the maze.png tiles (one sprite per corner), so they
+        ## take no room of their own: the cells keep the full size and the walls overlap their edges
+        wall_tiles = load_wall_tiles()
+        wall_scale = size / WALL_TILE
+        for (i, j), mask in wall_node_masks(maze).items():
+            sprite = pyglet.sprite.Sprite(
+                wall_tiles[mask],
+                x=w_start + i * size - size // 2,
+                y=h_start + j * size - size // 2,
+                batch=self.main_batch,
+                group=self.wall_group,
+            )
+            sprite.scale = wall_scale
+            self.objects.append(sprite)
         for c, line in enumerate(maze):
             for i, cell in enumerate(line):
-                ## just checking the bit and drawing the wall based on the size
-                if cell & 1 :
-                    self.objects.append(pyglet.shapes.Line(i*size+w_start, c*size+h_start+size, i*size+w_start+size, c*size+h_start+size, color=(255, 255, 255, 255), batch=self.main_batch, group=self.maze_group, thickness=7))
-                if cell & 2 :
-                    self.objects.append(pyglet.shapes.Line(i*size+w_start+size, c*size+h_start+size, i*size+w_start+size, c*size+h_start, color=(255, 255, 255, 255), batch=self.main_batch, group=self.maze_group, thickness=7))
-                if cell & 4 :
-                    self.objects.append(pyglet.shapes.Line(i*size+w_start, c*size+h_start, i*size+w_start+size, c*size+h_start, color=(255, 255, 255, 255), batch=self.main_batch, group=self.maze_group, thickness=7))
-                if cell & 8 :
-                    self.objects.append(pyglet.shapes.Line(i*size+w_start, c*size+h_start, i*size+w_start, c*size+h_start+size, color=(255, 255, 255, 255), batch=self.main_batch, group=self.maze_group, thickness=7))
                 ## here we fill the pac-gums dictionary
                 if (c, i) in self.super_pac_gums:
                     self.pac_gums[(c, i)] = pyglet.sprite.Sprite(shield_image, 

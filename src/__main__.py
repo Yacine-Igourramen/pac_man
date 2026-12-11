@@ -12,6 +12,7 @@ import json
 import time
 from screens import menu_screen, Pause_screen, Win_screen, lose_screen, GameState, leaderboard_screen, character_selection
 from maze import maze_assets
+BG_COLOR = (40, 73, 60)
 
 # i put ★★★ in front of my comments so theyre easier for u to find and read 👍🏿
 ## this is the window class
@@ -31,6 +32,7 @@ class GameWindow(pyglet.window.Window):
         self.health = conf.lives
         self.game_play = None ## this is the maze class
         self.menu = menu_screen(info[0][2], info[0][3]) ## this is the menu as the name say
+        self.menu.start_specks(self)
         self.pause = Pause_screen(info[0][2], info[0][3])
         self.win = Win_screen(info[0][2], info[0][3])
         self.lose = lose_screen(info[0][2], info[0][3])
@@ -198,7 +200,8 @@ def size_detector(maze):
     h_cells = len(maze)
     maze.reverse()
     ## all the cells are squares so we take the smaller side and make it the size o the square
-    size = (screen_width)//w_cells if (screen_width)//w_cells < (screen_height-100)//h_cells else (screen_height-100)//h_cells
+    ## the walls sit on the cell corners so the outer ones stick out half a cell on each side, hence the + 1
+    size = (screen_width)//(w_cells + 1) if (screen_width)//(w_cells + 1) < (screen_height-100)//(h_cells + 1) else (screen_height-100)//(h_cells + 1)
     print(size)
     return [maze, size, screen_width, screen_height]
 

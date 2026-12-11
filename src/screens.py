@@ -1,4 +1,6 @@
+import random
 import pyglet
+from pyglet import gl
 from pyglet.window import key
 import json
 from maze import maze_assets, GameState
@@ -9,6 +11,60 @@ from pyglet.window import mouse
 pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
 pyglet.font.add_file("src/Micro5-Regular.ttf")
 pyglet.font.add_file("src/Jacquard24-Regular.ttf")
+pyglet.font.add_file("src/jacquard.12.ttf")
+BG_COLOR = (40, 73, 60)
+MENU_IMAGE = "menu.png"
+## (x_min, y_min, x_max, y_max) width 213 to 328, height 82 to 218
+SPECK_AREA = (240, 82, 328, 150)
+SPECK_LIFETIME = 4
+SPECK_SPAWN_EVERY = (1, 2)  ## a new speck every random time between these (seconds)
+
+
+def start_light_specks(window, batch, area, image_path='spec.png', group=None):
+
+    sheet = pyglet.image.load(image_path)
+    grid = pyglet.image.ImageGrid(sheet, rows=1, columns=3)
+
+    for frame in grid:
+        frame.anchor_x = frame.width // 2
+        frame.anchor_y = frame.height // 2
+
+    speck_anim = pyglet.image.Animation.from_image_sequence(grid, duration=SPECK_LIFETIME, loop=False)
+    active_specks = []
+    x_min, y_min, x_max, y_max = area
+
+    def spawn_speck(dt):
+        ## only draw new specks while the menu is showing, otherwise just keep waiting
+        if window.state == GameState.MENU:
+            x = random.uniform(x_min, x_max)
+            y = random.uniform(y_min, y_max)
+
+            sprite = pyglet.sprite.Sprite(speck_anim, x=x, y=y, batch=batch, group=group)
+
+            speck_data = {
+                'sprite': sprite,
+                'vx': random.uniform(-6, 6),
+                'vy': random.uniform(-12, -4)
+            }
+            active_specks.append(speck_data)
+
+            @sprite.event
+            def on_animation_end():
+                if speck_data in active_specks:
+                    active_specks.remove(speck_data)
+                sprite.delete()
+
+        pyglet.clock.schedule_once(spawn_speck, random.uniform(*SPECK_SPAWN_EVERY))
+
+    def update(dt):
+        for speck in active_specks:
+            sprite = speck['sprite']
+            ## they drift a little but never leave the area
+            sprite.x = min(max(sprite.x + speck['vx'] * dt, x_min), x_max)
+            sprite.y = min(max(sprite.y + speck['vy'] * dt, y_min), y_max)
+
+    pyglet.clock.schedule_interval(update, 1 / 60)
+    pyglet.clock.schedule_once(spawn_speck, 0.1)
 
 class button:
     def __init__(self, name, button, label):
@@ -21,35 +77,69 @@ class menu_screen():
     def __init__(self, screen_w, screen_h):
         self.menu_batch = pyglet.graphics.Batch()
         self.selected = None
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.foreground = pyglet.graphics.Group(order=1) 
+        self.ui_group = pyglet.graphics.Group(order=2)
+        ## the bg i scaled it a bit to cover the entire screen
+        menu_image = pyglet.image.load(MENU_IMAGE)
+        texture = menu_image.get_texture()
+        gl.glBindTexture(texture.target, texture.id)
+        gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_NEAREST)
+        gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_NEAREST)
+        self.bg_scale = max(screen_w / menu_image.width, screen_h / menu_image.height)
+        self.bg_x = (screen_w - menu_image.width * self.bg_scale) / 2
+        self.bg_y = (screen_h - menu_image.height * self.bg_scale) / 2
+        self.background = pyglet.sprite.Sprite(
+            menu_image,
+            x=self.bg_x,
+            y=self.bg_y,
+            batch=self.menu_batch,
+            group=self.bg_group
+        )
+        self.background.scale = self.bg_scale
+        sx_min, sy_min, sx_max, sy_max = SPECK_AREA
+        self.specks_area = (
+            self.bg_x + sx_min * self.bg_scale,
+            self.bg_y + (menu_image.height - sy_max) * self.bg_scale,
+            self.bg_x + sx_max * self.bg_scale,
+            self.bg_y + (menu_image.height - sy_min) * self.bg_scale,
+        )
+        ## everything (title and buttons) is lined up on the left margin of the screen
+        margin = screen_w // 20
+        ## how far the buttons are moved down from where they were
+        drop = screen_h // 12
+        # i put every button and label on layer 1 (elf.ui_group)
         start_button = pyglet.shapes.Rectangle(
-            x=(screen_w - screen_w//6) / 2,
-            y=(screen_h - 50) // 1.9,
+            x=margin,
+            y=(screen_h - 50) // 1.9 - drop,
             width=screen_w//6,
             height=50,
-            color=(50, 100, 200),
-            batch=self.menu_batch
+            color=(104, 145, 74),
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         start_label = pyglet.text.Label(
             "PLAY",
             x=start_button.x+5 + start_button.width / 2,
             y=start_button.y+5 + start_button.height / 2,
             font_name="Micro 5",
-            font_size= (screen_h + screen_w)//50,
+            font_size=(screen_h + screen_w)//50,
             anchor_x="center",
             anchor_y="center",
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         self.start_button = button("start", start_button, start_label)
-        ##
+
         Exit_button = pyglet.shapes.Rectangle(
-            x=(screen_w - screen_w//6) / 2,
-            y=(screen_h - 50) // 2.9,
+            x=margin,
+            y=(screen_h - 50) // 2.9 - drop,
             width=screen_w//6,
             height=50,
-            color=(50, 100, 200),
-            batch=self.menu_batch
+            color=(104, 145, 74),
+            batch=self.menu_batch,
+            group=self.ui_group
         )
-
         Exit_label = pyglet.text.Label(
             "EXIT",
             x=Exit_button.x+5 + Exit_button.width / 2,
@@ -58,32 +148,52 @@ class menu_screen():
             font_name="Micro 5",
             anchor_x="center",
             anchor_y="center",
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         self.exit_button = button("exit", Exit_button, Exit_label)
-        ##
+
         leaderboard_button = pyglet.shapes.Rectangle(
-            x=(screen_w - screen_w//6) / 2,
-            y=(screen_h - 50) // 2.3,
+            x=margin,
+            y=(screen_h - 50) // 2.3 - drop,
             width=screen_w//6,
             height=50,
-            color=(50, 100, 200),
-            batch=self.menu_batch
+            color=(104, 145, 74),
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         leaderboard_label = pyglet.text.Label(
             "LEADERBOARD",
             x=leaderboard_button.x+5 + leaderboard_button.width / 2,
             y=leaderboard_button.y+5 + leaderboard_button.height / 2,
             font_name="Micro 5",
-            font_size= (screen_h + screen_w)//60,
+            font_size=(screen_h + screen_w)//60,
             anchor_x="center",
             anchor_y="center",
-            batch=self.menu_batch
+            batch=self.menu_batch,
+            group=self.ui_group
         )
         self.leaderboard_button = button("leaderboard", leaderboard_button, leaderboard_label)
-        ##
+
         self.buttons = [self.exit_button, self.leaderboard_button, self.start_button]
-        self.title = pyglet.text.Label(text="PAC-MAN",font_name="Micro 5", font_size=250, color=(255, 255, 255, 255), x=screen_w//2, y=screen_h//1.3, anchor_x='center', anchor_y='center', align='center', multiline=False, batch=self.menu_batch, group=None)
+        self.title = pyglet.text.Label(
+            text="Maze of Hyrule",
+            font_name="Jacquard 12",
+            font_size=150,
+            color=(255, 255, 255, 255),
+            x=margin,
+            y=screen_h//1.3,
+            anchor_x='left',
+            anchor_y='center',
+            align='left',
+            multiline=False,
+            batch=self.menu_batch,
+            group=self.ui_group
+        )
+
+    ## starts the specks of light on the menu only, call it once with the window
+    def start_specks(self, window):
+        start_light_specks(window, self.menu_batch, self.specks_area, group=self.foreground)
 
     def on_key_press(self, symbol, modifiers, parent):
         if symbol == key.W:
@@ -306,8 +416,17 @@ class Pause_screen():
 class Win_screen():
     def __init__(self, screen_w, screen_h):
         self.win_batch = pyglet.graphics.Batch()
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.background = pyglet.shapes.Rectangle(
+        x=0,
+        y=0,
+        width=screen_w,
+        height=screen_h,
+        color=BG_COLOR,
+        batch=self.win_batch,
+        group=self.bg_group
+    )
         self.assets = []
-        self.assets.append(pyglet.shapes.Rectangle(x=0, y=0, width=screen_w, height=screen_h, color=(0, 0, 0), batch=self.win_batch))
         self.assets.append(pyglet.text.Label(text=f'you won', font_name=None,font_size=100, color=(255, 255, 255, 255),x=screen_w//2-150,y=screen_h//2+50,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.win_batch))
         self.player_name = ""
         self.assets.append(pyglet.text.Label(text=f'enter your name', font_name=None,font_size=20, color=(255, 255, 255, 255),x=screen_w//2-100,y=screen_h//2,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.win_batch))
@@ -343,8 +462,17 @@ class Win_screen():
 class lose_screen():
     def __init__(self, screen_w, screen_h):
         self.lose_batch = pyglet.graphics.Batch()
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.background = pyglet.shapes.Rectangle(
+        x=0,
+        y=0,
+        width=screen_w,
+        height=screen_h,
+        color=BG_COLOR,
+        batch=self.lose_batch,
+        group=self.bg_group
+    )
         self.assets = []
-        self.assets.append(pyglet.shapes.Rectangle(x=0, y=0, width=screen_w, height=screen_h, color=(0, 0, 0), batch=self.lose_batch))
         self.assets.append(pyglet.text.Label(text=f'you are dead', font_name=None,font_size=100, color=(255, 255, 255, 255),x=screen_w//2-150,y=screen_h//2+50,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.lose_batch))
         self.player_name = ""
         self.assets.append(pyglet.text.Label(text=f'enter your name', font_name=None,font_size=20, color=(255, 255, 255, 255),x=screen_w//2-100,y=screen_h//2,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.lose_batch))
@@ -383,6 +511,17 @@ class leaderboard_screen():
         cell_size = (screen_h-300)//10
         self.obj = []
         offset = 0
+        self.bg_group = pyglet.graphics.Group(order=0)
+        self.background = pyglet.shapes.Rectangle(
+        x=0,
+        y=0,
+        width=screen_w,
+        height=screen_h,
+        color=BG_COLOR,
+        batch=self.lead_batch,
+        group=self.bg_group
+    )
+
         for i, score in enumerate(self.data):
             shape = pyglet.shapes.Rectangle(
                         x=(screen_w - screen_w//3) / 2,
@@ -445,7 +584,17 @@ class leaderboard_screen():
 class character_selection:
     def __init__(self, screen_w, screen_h):
         self.char_sel_batch = pyglet.graphics.Batch()
+        self.bg_group = pyglet.graphics.Group(order=0)
         self.selected = None
+        self.background = pyglet.shapes.Rectangle(
+            x=0,
+            y=0,
+            width=screen_w,
+            height=screen_h,
+            color=BG_COLOR,
+            batch=self.char_sel_batch,
+            group=self.bg_group
+        )
         ###### first button
         self.zelda = pyglet.shapes.Rectangle(
             x=screen_w//4 - 250//2,

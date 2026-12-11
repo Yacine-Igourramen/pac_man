@@ -11,13 +11,12 @@ from pyglet.window import mouse
 pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
 pyglet.font.add_file("src/Micro5-Regular.ttf")
 pyglet.font.add_file("src/Jacquard24-Regular.ttf")
+pyglet.font.add_file("src/jacquard.12.ttf")
 BG_COLOR = (40, 73, 60)
 MENU_IMAGE = "menu.png"
-## where the light specks are allowed to appear, in menu.png pixels (origin = top left corner of the picture, like in the editor)
-## (x_min, y_min, x_max, y_max)  ->  width 213 to 328, height 82 to 218
+## (x_min, y_min, x_max, y_max) width 213 to 328, height 82 to 218
 SPECK_AREA = (240, 82, 328, 150)
-## the specks are NOT scaled, so they need to be many and live a bit longer to be seen
-SPECK_LIFETIME = 4         ## seconds one speck stays (the 3 frames are spread over this time)
+SPECK_LIFETIME = 4
 SPECK_SPAWN_EVERY = (1, 2)  ## a new speck every random time between these (seconds)
 
 
@@ -81,7 +80,7 @@ class menu_screen():
         self.bg_group = pyglet.graphics.Group(order=0)
         self.foreground = pyglet.graphics.Group(order=1) 
         self.ui_group = pyglet.graphics.Group(order=2)
-        ## the background is menu.png, scaled up to cover the whole screen (centered, the extra is cropped)
+        ## the bg i scaled it a bit to cover the entire screen
         menu_image = pyglet.image.load(MENU_IMAGE)
         texture = menu_image.get_texture()
         gl.glBindTexture(texture.target, texture.id)
@@ -98,7 +97,6 @@ class menu_screen():
             group=self.bg_group
         )
         self.background.scale = self.bg_scale
-        ## SPECK_AREA is in picture pixels from the top left, so convert it to screen pixels (y goes up in pyglet)
         sx_min, sy_min, sx_max, sy_max = SPECK_AREA
         self.specks_area = (
             self.bg_x + sx_min * self.bg_scale,
@@ -179,9 +177,9 @@ class menu_screen():
 
         self.buttons = [self.exit_button, self.leaderboard_button, self.start_button]
         self.title = pyglet.text.Label(
-            text="PAC-MAN",
-            font_name="Micro 5",
-            font_size=250,
+            text="Maze of Hyrule",
+            font_name="Jacquard 12",
+            font_size=150,
             color=(255, 255, 255, 255),
             x=margin,
             y=screen_h//1.3,

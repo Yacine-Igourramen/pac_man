@@ -7,6 +7,7 @@ import os
 from enum import Enum, auto
 import random
 BG_COLOR = (40, 73, 60)
+WALL_TILE = 64
 
 
 class GameState(Enum):
@@ -17,9 +18,6 @@ class GameState(Enum):
     GAME_OVER = auto()
     LEADER_BOARD = auto()
     CHARACTER_SELECT = auto()
-
-## size (in px) of one tile in maze.png, the walls are NOT resized below/above this by hand, only scaled with the cell size
-WALL_TILE = 64
 
 
 def wall_node_masks(maze):

@@ -170,7 +170,6 @@ class player():
         self.object.x = x + self.offset
         self.object.y = y + self.offset
 
-        ## below the moment we reach the new location we check the 16th bit in the maze for the pac_gum and eat it
         if self.old_cord == self.cord:
             self.mid_move = False
             if self.pac_gums[self.cell] is not None:

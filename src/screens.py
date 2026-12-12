@@ -76,12 +76,13 @@ class button:
 
 ## the menu screen and its 2 texts
 class menu_screen():
-    def __init__(self, screen_w, screen_h):
+    def __init__(self, screen_w, screen_h, parent):
         self.menu_batch = pyglet.graphics.Batch()
         self.selected = None
         self.bg_group = pyglet.graphics.Group(order=0)
         self.foreground = pyglet.graphics.Group(order=1) 
         self.ui_group = pyglet.graphics.Group(order=2)
+        self.fade_group = pyglet.graphics.Group(order=3)
         ## the bg i scaled it a bit to cover the entire screen
         menu_image = pyglet.image.load(MENU_IMAGE)
         texture = menu_image.get_texture()
@@ -213,7 +214,9 @@ class menu_screen():
             batch=self.menu_batch,
             group=self.ui_group
         )
-
+        self.fade = pyglet.shapes.Rectangle(x=0, y=0, width=screen_w, height=screen_h, color=(0, 0, 0, 240), batch=self.menu_batch)
+        self.anim = 1
+        self.parent = parent
     ## starts the specks of light on the menu only, call it once with the window
     def start_specks(self, window):
         start_light_specks(window, self.menu_batch, self.specks_area, group=self.foreground)
@@ -244,7 +247,7 @@ class menu_screen():
         if symbol == key.ENTER:
             if self.selected is not None:
                 if self.selected.name == "start":
-                    parent.state = GameState.CHARACTER_SELECT
+                    self.anim = 2
                 elif self.selected.name == "exit":
                     parent.state = parent.close()
                 elif self.selected.name == "leaderboard":
@@ -259,7 +262,8 @@ class menu_screen():
 
         if (self.start_button.button.x <= x <= self.start_button.button.x + self.start_button.button.width and
             self.start_button.button.y <= y <= self.start_button.button.y + self.start_button.button.height):
-            parent.state = GameState.CHARACTER_SELECT
+            self.anim = 2
+            
         
         if (self.leaderboard_button.button.x <= x <= self.leaderboard_button.button.x + self.leaderboard_button.button.width and
             self.leaderboard_button.button.y <= y <= self.leaderboard_button.button.y + self.leaderboard_button.button.height):
@@ -296,6 +300,21 @@ class menu_screen():
         else:
             if self.selected == None:
                 self.leaderboard_button.label.color = label_color
+    def animate(self):
+        if self.anim == 1:
+            if self.fade.opacity > 0:
+                self.fade.opacity -= 40
+                time.sleep(0.15)
+            else:
+                self.anim = 0
+        elif self.anim == 2:
+            self.fade.group = self.fade_group
+            if self.fade.opacity < 255:
+                self.fade.opacity += 40
+                time.sleep(0.15)
+            else:
+                self.anim = 1
+                self.parent.state = GameState.CHARACTER_SELECT
 
 
 class Pause_screen():
@@ -613,9 +632,10 @@ class leaderboard_screen():
 
 
 class character_selection:
-    def __init__(self, screen_w, screen_h):
+    def __init__(self, screen_w, screen_h, parent):
         self.char_sel_batch = pyglet.graphics.Batch()
         self.bg_group = pyglet.graphics.Group(order=0)
+        self.fr_group = pyglet.graphics.Group(order=1)
         self.selected = None
         self.background = pyglet.shapes.Rectangle(
             x=0,
@@ -693,6 +713,10 @@ class character_selection:
         self.player2.scale = min(scale_x, scale_y)
         self.link_button = button("link", self.link, self.player2)
         self.buttons = [self.link_button, self.zelda_button]
+        self.fade = pyglet.shapes.Rectangle(x=0, y=0, width=screen_w, height=screen_h, color=(0, 0, 0, 240), batch=self.char_sel_batch, group=self.fr_group)
+        self.anim = 1
+        self.parent = parent
+        self.where_to = None
 
     def sleep(self, dt):
         time.sleep(3)
@@ -723,12 +747,11 @@ class character_selection:
                 if self.selected.name == "zelda":
                     parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
                     parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.z_grid)
-                    parent.state = GameState.PLAYING
                 elif self.selected.name == "link":
                     parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
                     parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.l_grid)
-                    parent.state = GameState.PLAYING
-                pyglet.clock.schedule_once(self.sleep, 0.05)
+                self.anim = 2
+                self.where_to = GameState.PLAYING
         if symbol == key.ESCAPE:
             parent.game_play = None
             parent.state = GameState.MENU
@@ -738,20 +761,21 @@ class character_selection:
             self.zelda.y <= y <= self.zelda.y + self.zelda.height):
             parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
             parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.z_grid)
-            parent.state = GameState.PLAYING
-            pyglet.clock.schedule_once(self.sleep, 0.05)
+            self.anim = 2
+            self.where_to = GameState.PLAYING
 
         if (self.link.x <= x <= self.link.x + self.link.width and
             self.link.y <= y <= self.link.y + self.link.height):
             parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
             parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.l_grid)
-            parent.state = GameState.PLAYING
-            pyglet.clock.schedule_once(self.sleep, 0.05)
+            self.anim = 2
+            self.where_to = GameState.PLAYING
 
         if (self.exit_button.button.x <= x <= self.exit_button.button.x + self.exit_button.button.width and
             self.exit_button.button.y <= y <= self.exit_button.button.y + self.exit_button.button.height):
             parent.game_play = None
-            parent.state = GameState.MENU
+            self.anim = 2
+            self.where_to = GameState.MENU
 
     def on_mouse_motion(self, x, y, dx, dy):
         if (self.zelda.x <= x <= self.zelda.x + self.zelda.width and
@@ -778,3 +802,20 @@ class character_selection:
             self.exit_button.button.color = (250, 100, 250)
         else:
             self.exit_button.button.color = (200, 50, 200)
+
+    def animate(self):
+        if self.anim == 1:
+            if self.fade.opacity > 0:
+                self.fade.opacity -= 40
+                time.sleep(0.15)
+            else:
+                self.anim = 0
+        elif self.anim == 2:
+            if self.fade.opacity < 255:
+                self.fade.opacity += 40
+                time.sleep(0.15)
+            else:
+                self.anim = 0
+                self.parent.state = self.where_to
+                if self.where_to == GameState.PLAYING:
+                    pyglet.clock.schedule_once(self.sleep, 0.05)

@@ -6,13 +6,13 @@ from pyglet.math import Mat4
 import os
 from enum import Enum, auto
 import random
-BG_COLOR = (40, 73, 60)
+BG_COLOR = (40, 89, 161)
 WALL_TILE = 64
 PATCH_TILE = 32
-## chance for EACH of the 4 quarters of cell_patch.png to be active in a floor cell (so a cell can have 0 to 4 of them)
-PATCH_CHANCE = 0.5
-## chance for EACH of the 4 quarters of grass_patch.png to be active in a floor cell (every cell always gets at least 1)
-GRASS_CHANCE = 0.5
+## chance for E1 of the 4 quarters of cell patch to be active in a floor cell
+PATCH_CHANCE = 0.7
+## chance for 1 of the 4 quarters of grass to be active in a floor cell
+GRASS_CHANCE = 0.2
 
 
 class GameState(Enum):
@@ -93,7 +93,6 @@ def load_patch_quarters(filename="cell_patch.png"):
         return []
     texture = pyglet.image.load(path).get_texture()
     ## keep the pixel art crisp when it gets scaled
-    gl.glBindTexture(texture.target, texture.id)
     gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_NEAREST)
     gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_NEAREST)
     return [texture.get_region(x * PATCH_TILE, y * PATCH_TILE, PATCH_TILE, PATCH_TILE) for y in range(2) for x in range(2)]

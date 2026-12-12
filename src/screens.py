@@ -214,6 +214,10 @@ class menu_screen():
         start_light_specks(window, self.menu_batch, self.specks_area, group=self.foreground)
 
     def on_key_press(self, symbol, modifiers, parent):
+
+        label_color = (150, 150, 150)
+        selected_label_color = (255, 255, 255)
+
         if symbol == key.W:
             if self.selected == None:
                 self.selected = self.start_button
@@ -221,8 +225,8 @@ class menu_screen():
                 num = self.buttons.index(self.selected) + 1 if self.buttons.index(self.selected) + 1 < len(self.buttons) else 0
                 self.selected = self.buttons[num]
             for i in self.buttons:
-                i.label.color =  (170, 170, 170)
-            self.selected.label.color = (250, 250, 250)
+                i.label.color = label_color
+            self.selected.label.color = selected_label_color
         if symbol == key.S:
             if self.selected == None:
                 self.selected = self.start_button
@@ -230,8 +234,8 @@ class menu_screen():
                 num = self.buttons.index(self.selected) - 1 if self.buttons.index(self.selected) - 1 >= 0 else len(self.buttons)-1
                 self.selected = self.buttons[num]
             for i in self.buttons:
-                i.label.color =  (170, 170, 170)
-            self.selected.label.color = (100, 150, 255)
+                i.label.color = label_color
+            self.selected.label.color = selected_label_color
         if symbol == key.ENTER:
             if self.selected is not None:
                 if self.selected.name == "start":

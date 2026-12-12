@@ -304,14 +304,14 @@ class menu_screen():
         if self.anim == 1:
             if self.fade.opacity > 0:
                 self.fade.opacity -= 40
-                time.sleep(0.15)
+                time.sleep(0.1)
             else:
                 self.anim = 0
         elif self.anim == 2:
             self.fade.group = self.fade_group
             if self.fade.opacity < 255:
                 self.fade.opacity += 40
-                time.sleep(0.15)
+                time.sleep(0.1)
             else:
                 self.anim = 1
                 self.parent.state = GameState.CHARACTER_SELECT
@@ -807,13 +807,13 @@ class character_selection:
         if self.anim == 1:
             if self.fade.opacity > 0:
                 self.fade.opacity -= 40
-                time.sleep(0.15)
+                time.sleep(0.1)
             else:
                 self.anim = 0
         elif self.anim == 2:
             if self.fade.opacity < 255:
                 self.fade.opacity += 40
-                time.sleep(0.15)
+                time.sleep(0.1)
             else:
                 self.anim = 0
                 self.parent.state = self.where_to

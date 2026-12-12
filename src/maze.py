@@ -8,6 +8,11 @@ from enum import Enum, auto
 import random
 BG_COLOR = (40, 73, 60)
 WALL_TILE = 64
+PATCH_TILE = 32
+## chance for EACH of the 4 quarters of cell_patch.png to be active in a floor cell (so a cell can have 0 to 4 of them)
+PATCH_CHANCE = 0.5
+## chance for EACH of the 4 quarters of grass_patch.png to be active in a floor cell (every cell always gets at least 1)
+GRASS_CHANCE = 0.5
 
 
 class GameState(Enum):
@@ -76,6 +81,24 @@ def load_wall_tiles():
     ## same layout as the old sheet: column = mask // 4, row (from the bottom) = mask % 4
     return [texture.get_region((v // 4) * WALL_TILE, (v % 4) * WALL_TILE, WALL_TILE, WALL_TILE) for v in range(16)]
 
+def load_patch_quarters(filename="cell_patch.png"):
+    """cuts a patch image (64 x 64) into its 4 quarters of 32 px: [bottom left, bottom right, top left, top right]
+    looked for in src/ then in the project root, returns [] (and warns) if it can't be found"""
+    here = os.path.dirname(__file__)
+    for path in (os.path.join(here, filename), os.path.join(here, "..", filename)):
+        if os.path.exists(path):
+            break
+    else:
+        print(f"warning: {filename} not found, skipping it")
+        return []
+    texture = pyglet.image.load(path).get_texture()
+    ## keep the pixel art crisp when it gets scaled
+    gl.glBindTexture(texture.target, texture.id)
+    gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MAG_FILTER, gl.GL_NEAREST)
+    gl.glTexParameteri(texture.target, gl.GL_TEXTURE_MIN_FILTER, gl.GL_NEAREST)
+    return [texture.get_region(x * PATCH_TILE, y * PATCH_TILE, PATCH_TILE, PATCH_TILE) for y in range(2) for x in range(2)]
+
+
 ## the maze stuff
 class maze_assets():
     def __init__(self, maze, size, width, height, num_pac_gum):
@@ -85,6 +108,8 @@ class maze_assets():
         ## groups to control draw order (floor below walls and pacgums)
         self.background = pyglet.graphics.Group(order=0)
         self.floor_group = pyglet.graphics.Group(order=1)
+        self.grass_group = pyglet.graphics.Group(order=1.25)
+        self.patch_group = pyglet.graphics.Group(order=1.5)
         self.wall_group = pyglet.graphics.Group(order=2)
         self.maze_group = pyglet.graphics.Group(order=3)
         self.ghost_group = pyglet.graphics.Group(order=3)
@@ -111,6 +136,8 @@ class maze_assets():
         self.height = height
         image_path = os.path.join(os.path.dirname(__file__), "floor.png")
         image = pyglet.image.load(image_path)
+        patch_quarters = load_patch_quarters("cell_patch.png")
+        grass_quarters = load_patch_quarters("grass_patch.png")
         shield_path = os.path.join(os.path.dirname(__file__), "shield.png")
         shield_image = pyglet.image.load(shield_path)
         shield_offset_x = (size - shield_image.width) // 2
@@ -165,6 +192,35 @@ class maze_assets():
             self.objects.append(pyglet.sprite.Sprite(image, x=cord[0], y=cord[1], batch=self.main_batch, group=self.floor_group))
             ## and scale it accordingly 
             self.objects[-1].scale = size / image.width
+            quarter_size = size / 2
+            ## grass,, every quarter is on or off on its own, but a cell always keeps at least one (1 to 4)
+            if grass_quarters:
+                active = [random.random() < GRASS_CHANCE for _ in grass_quarters]
+                if not any(active):
+                    active[random.randrange(len(active))] = True
+                for k, quarter in enumerate(grass_quarters):
+                    if active[k]:
+                        grass_sprite = pyglet.sprite.Sprite(
+                            quarter,
+                            x=cord[0] + (k % 2) * quarter_size,
+                            y=cord[1] + (k // 2) * quarter_size,
+                            batch=self.main_batch,
+                            group=self.grass_group,
+                        )
+                        grass_sprite.scale = quarter_size / PATCH_TILE
+                        self.objects.append(grass_sprite)
+            ## every cell quarter is switched on or off on its own, any combination0 to 4 is possible
+            for k, quarter in enumerate(patch_quarters):
+                if random.random() < PATCH_CHANCE:
+                    quarter_sprite = pyglet.sprite.Sprite(
+                        quarter,
+                        x=cord[0] + (k % 2) * quarter_size,
+                        y=cord[1] + (k // 2) * quarter_size,
+                        batch=self.main_batch,
+                        group=self.patch_group,
+                    )
+                    quarter_sprite.scale = quarter_size / PATCH_TILE
+                    self.objects.append(quarter_sprite)
         ## we added the floors first now the walls so they're above them
         ## walls are drawn on the cell CORNERS with the maze.png tiles (one sprite per corner), so they
         ## take no room of their own: the cells keep the full size and the walls overlap their edges

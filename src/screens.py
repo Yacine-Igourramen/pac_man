@@ -12,7 +12,6 @@ pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
 pyglet.font.add_file("src/Micro5-Regular.ttf")
 pyglet.font.add_file("src/Jacquard24-Regular.ttf")
 pyglet.font.add_file("src/jacquard.12.ttf")
-pyglet.font.add_file("src/alagard.ttf")
 pyglet.font.add_file("src/windows_command_prompt.ttf")
 BG_COLOR = (40, 73, 60)
 MENU_IMAGE = "menu.png"

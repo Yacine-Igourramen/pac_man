@@ -7,6 +7,7 @@ from maze import maze_assets, GameState
 import time
 from player_class import player
 from pathlib import Path
+import random
 import os
 from pyglet.window import mouse
 pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
@@ -214,7 +215,10 @@ class menu_screen():
             batch=self.menu_batch,
             group=self.ui_group
         )
-
+        self.fade = [pyglet.shapes.Rectangle(x=i*10, y=j*10, width=10, height=10, color=(0,0,0), batch=self.menu_batch)
+                     for i in range(screen_w//10)
+                     for j in range(screen_h//10)]
+        self.anim = True
     ## starts the specks of light on the menu only, call it once with the window
     def start_specks(self, window):
         start_light_specks(window, self.menu_batch, self.specks_area, group=self.foreground)
@@ -297,6 +301,15 @@ class menu_screen():
         else:
             if self.selected == None:
                 self.leaderboard_button.label.color = label_color
+
+    def animate(self):
+        random.shuffle(self.fade)
+        for i in self.fade[:(len(self.fade)//100 * 70)]:
+            if i.opacity > 0:
+                i.opacity -= 1
+            if all(rect.opacity == 0 for rect in self.fade):
+                self.anim = False
+                return
 
 
 class Pause_screen():

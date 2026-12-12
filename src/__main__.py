@@ -189,7 +189,8 @@ class GameWindow(pyglet.window.Window):
                 else:
                     self.state = GameState.MENU
         elif self.state == GameState.MENU:
-            pass
+            if self.menu.anim == True:
+                self.menu.animate()
 
 ## this one only detects the screen size to make the maze dynamic
 def size_detector(maze):

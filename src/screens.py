@@ -12,11 +12,13 @@ pyglet.font.add_file("src/JacquardaBastarda9-Regular.ttf")
 pyglet.font.add_file("src/Micro5-Regular.ttf")
 pyglet.font.add_file("src/Jacquard24-Regular.ttf")
 pyglet.font.add_file("src/jacquard.12.ttf")
+pyglet.font.add_file("src/alagard.ttf")
+pyglet.font.add_file("src/windows_command_prompt.ttf")
 BG_COLOR = (40, 73, 60)
 MENU_IMAGE = "menu.png"
-## (x_min, y_min, x_max, y_max) width 213 to 328, height 82 to 218
+## (x_min, y_min, x_max, y_max)
 SPECK_AREA = (240, 82, 328, 150)
-SPECK_LIFETIME = 4
+SPECK_LIFETIME = 4 #obvious (seconds)
 SPECK_SPAWN_EVERY = (1, 2)  ## a new speck every random time between these (seconds)
 
 
@@ -106,47 +108,49 @@ class menu_screen():
         )
         ## everything (title and buttons) is lined up on the left margin of the screen
         margin = screen_w // 20
+        button_margin = screen_w // 12
         ## how far the buttons are moved down from where they were
-        drop = screen_h // 12
+        drop = screen_h // 5
         # i put every button and label on layer 1 (elf.ui_group)
         start_button = pyglet.shapes.Rectangle(
-            x=margin,
+            x=button_margin,
             y=(screen_h - 50) // 1.9 - drop,
             width=screen_w//6,
             height=50,
-            color=(104, 145, 74),
+            color=(104, 145, 74, 0),
             batch=self.menu_batch,
             group=self.ui_group
         )
         start_label = pyglet.text.Label(
             "PLAY",
-            x=start_button.x+5 + start_button.width / 2,
+            x=start_button.x,
             y=start_button.y+5 + start_button.height / 2,
-            font_name="Micro 5",
-            font_size=(screen_h + screen_w)//50,
-            anchor_x="center",
+            font_name="windows command prompt",
+            font_size=(screen_h + screen_w)//70,
+            anchor_x="left",
             anchor_y="center",
             batch=self.menu_batch,
-            group=self.ui_group
+            group=self.ui_group,
+            color=(170, 170, 170)
         )
         self.start_button = button("start", start_button, start_label)
 
         Exit_button = pyglet.shapes.Rectangle(
-            x=margin,
+            x=button_margin,
             y=(screen_h - 50) // 2.9 - drop,
             width=screen_w//6,
             height=50,
-            color=(104, 145, 74),
+            color=(104, 145, 74, 0),
             batch=self.menu_batch,
             group=self.ui_group
         )
         Exit_label = pyglet.text.Label(
             "EXIT",
-            x=Exit_button.x+5 + Exit_button.width / 2,
+            x=Exit_button.x,
             y=Exit_button.y+5 + Exit_button.height / 2,
-            font_size=(screen_h + screen_w) // 50,
-            font_name="Micro 5",
-            anchor_x="center",
+            font_size=(screen_h + screen_w) //70,
+            font_name="windows command prompt",
+            anchor_x="left",
             anchor_y="center",
             batch=self.menu_batch,
             group=self.ui_group
@@ -154,21 +158,21 @@ class menu_screen():
         self.exit_button = button("exit", Exit_button, Exit_label)
 
         leaderboard_button = pyglet.shapes.Rectangle(
-            x=margin,
+            x=button_margin,
             y=(screen_h - 50) // 2.3 - drop,
             width=screen_w//6,
             height=50,
-            color=(104, 145, 74),
+            color=(104, 145, 74, 0),
             batch=self.menu_batch,
             group=self.ui_group
         )
         leaderboard_label = pyglet.text.Label(
             "LEADERBOARD",
-            x=leaderboard_button.x+5 + leaderboard_button.width / 2,
+            x=leaderboard_button.x,
             y=leaderboard_button.y+5 + leaderboard_button.height / 2,
-            font_name="Micro 5",
-            font_size=(screen_h + screen_w)//60,
-            anchor_x="center",
+            font_name="windows command prompt",
+            font_size=(screen_h + screen_w)//70,
+            anchor_x="left",
             anchor_y="center",
             batch=self.menu_batch,
             group=self.ui_group
@@ -176,20 +180,37 @@ class menu_screen():
         self.leaderboard_button = button("leaderboard", leaderboard_button, leaderboard_label)
 
         self.buttons = [self.exit_button, self.leaderboard_button, self.start_button]
+        self.title2 = pyglet.text.Label(
+            text="Maze of Hyrule",
+            font_name="Jacquard 12",
+            font_size=150,
+            width=600,
+            color=(155, 155, 155, 255),
+            x=margin-3,
+            y=(screen_h//1.3)+3,
+            anchor_x='left',
+            anchor_y='center',
+            align='left',
+            multiline=True,
+            batch=self.menu_batch,
+            group=self.ui_group,
+        )
         self.title = pyglet.text.Label(
             text="Maze of Hyrule",
             font_name="Jacquard 12",
             font_size=150,
+            width=600,
             color=(255, 255, 255, 255),
             x=margin,
             y=screen_h//1.3,
             anchor_x='left',
             anchor_y='center',
             align='left',
-            multiline=False,
+            multiline=True,
             batch=self.menu_batch,
             group=self.ui_group
         )
+
 
     ## starts the specks of light on the menu only, call it once with the window
     def start_specks(self, window):
@@ -203,8 +224,8 @@ class menu_screen():
                 num = self.buttons.index(self.selected) + 1 if self.buttons.index(self.selected) + 1 < len(self.buttons) else 0
                 self.selected = self.buttons[num]
             for i in self.buttons:
-                i.button.color =  (50, 100, 200)
-            self.selected.button.color = (100, 150, 255)
+                i.label.color =  (170, 170, 170)
+            self.selected.label.color = (250, 250, 250)
         if symbol == key.S:
             if self.selected == None:
                 self.selected = self.start_button
@@ -212,8 +233,8 @@ class menu_screen():
                 num = self.buttons.index(self.selected) - 1 if self.buttons.index(self.selected) - 1 >= 0 else len(self.buttons)-1
                 self.selected = self.buttons[num]
             for i in self.buttons:
-                i.button.color =  (50, 100, 200)
-            self.selected.button.color = (100, 150, 255)
+                i.label.color =  (170, 170, 170)
+            self.selected.label.color = (100, 150, 255)
         if symbol == key.ENTER:
             if self.selected is not None:
                 if self.selected.name == "start":
@@ -239,32 +260,36 @@ class menu_screen():
             parent.state = GameState.LEADER_BOARD
 
     def on_mouse_motion(self, x, y, dx, dy):
+
+        label_color = (150, 150, 150)
+        selected_label_color = (255, 255, 255)
+
         if (self.exit_button.button.x <= x <= self.exit_button.button.x + self.exit_button.button.width and
             self.exit_button.button.y <= y <= self.exit_button.button.y + self.exit_button.button.height):
 
-            self.exit_button.button.color = (100, 150, 255)
+            self.exit_button.label.color = selected_label_color
             self.selected = None
         else:
             if self.selected == None:
-                self.exit_button.button.color = (50, 100, 200)
+                self.exit_button.label.color = label_color
 
         if (self.start_button.button.x <= x <= self.start_button.button.x + self.start_button.button.width and
             self.start_button.button.y <= y <= self.start_button.button.y + self.start_button.button.height):
 
-            self.start_button.button.color = (100, 150, 255)
+            self.start_button.label.color = selected_label_color
             self.selected = None
         else:
             if self.selected == None:
-                self.start_button.button.color = (50, 100, 200)
+                self.start_button.label.color = label_color
 
         if (self.leaderboard_button.button.x <= x <= self.leaderboard_button.button.x + self.leaderboard_button.button.width and
             self.leaderboard_button.button.y <= y <= self.leaderboard_button.button.y + self.leaderboard_button.button.height):
 
-            self.leaderboard_button.button.color = (100, 150, 255)
+            self.leaderboard_button.label.color = selected_label_color
             self.selected = None
         else:
             if self.selected == None:
-                self.leaderboard_button.button.color = (50, 100, 200)
+                self.leaderboard_button.label.color = label_color
 
 
 class Pause_screen():

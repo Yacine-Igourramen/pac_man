@@ -212,7 +212,6 @@ class player():
                 self.tmp_dir = None
             else:
                 self.tmp_dir = "left"
-        self.update_animation(moving=self.mid_move)
 
     ## this one make the movement happen after it checks again for some reason anyway i'il see to it later its 5:40 rn
     def move_player(self):

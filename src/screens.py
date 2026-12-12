@@ -184,33 +184,30 @@ class menu_screen():
             text="Maze of Hyrule",
             font_name="Jacquard 12",
             font_size=150,
-            width=600,
             color=(155, 155, 155, 255),
             x=margin-3,
             y=(screen_h//1.3)+3,
             anchor_x='left',
             anchor_y='center',
             align='left',
-            multiline=True,
+            multiline=False,
             batch=self.menu_batch,
-            group=self.ui_group,
+            group=self.ui_group
         )
         self.title = pyglet.text.Label(
             text="Maze of Hyrule",
             font_name="Jacquard 12",
             font_size=150,
-            width=600,
             color=(255, 255, 255, 255),
             x=margin,
             y=screen_h//1.3,
             anchor_x='left',
             anchor_y='center',
             align='left',
-            multiline=True,
+            multiline=False,
             batch=self.menu_batch,
             group=self.ui_group
         )
-
 
     ## starts the specks of light on the menu only, call it once with the window
     def start_specks(self, window):

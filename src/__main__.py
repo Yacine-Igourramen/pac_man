@@ -31,13 +31,13 @@ class GameWindow(pyglet.window.Window):
         self.data = leaderboard
         self.health = conf.lives
         self.game_play = None ## this is the maze class
-        self.menu = menu_screen(info[0][2], info[0][3]) ## this is the menu as the name say
+        self.menu = menu_screen(info[0][2], info[0][3], self) ## this is the menu as the name say
         self.menu.start_specks(self)
         self.pause = Pause_screen(info[0][2], info[0][3])
         self.win = Win_screen(info[0][2], info[0][3])
         self.lose = lose_screen(info[0][2], info[0][3])
         self.leaderboard = leaderboard_screen(info[0][2], info[0][3], leaderboard)
-        self.character_select = character_selection(info[0][2], info[0][3])
+        self.character_select = character_selection(info[0][2], info[0][3], self)
         self.player = None ## the player exists seperately from the maze
         self.collision_threshold = 15 ## ★★★ sensitivity for ghost player contact, higher = more sensitive
         self.lvls_count = len(conf.levels)
@@ -189,8 +189,11 @@ class GameWindow(pyglet.window.Window):
                 else:
                     self.state = GameState.MENU
         elif self.state == GameState.MENU:
-            if self.menu.anim == True:
+            if self.menu.anim != 0:
                 self.menu.animate()
+        elif self.state == GameState.CHARACTER_SELECT:
+            if self.menu.anim != 0:
+                self.character_select.animate()
 
 ## this one only detects the screen size to make the maze dynamic
 def size_detector(maze):

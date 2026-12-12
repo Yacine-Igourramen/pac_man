@@ -49,6 +49,7 @@ class GameWindow(pyglet.window.Window):
         if self.state == GameState.MENU:
             self.menu.menu_batch.draw()
         elif self.state == GameState.PLAYING:
+            self.clear()
             self.game_play.main_batch.draw()
             ## ★★★ draw ghosts behind player during supergum or on top during regular targeting
             if self.player.super_timer > 0:
@@ -170,6 +171,7 @@ class GameWindow(pyglet.window.Window):
                             break
             if self.player.health == 0:
                 self.lose.update_score(self.player.score + self.player.lvl_score)
+                time.sleep(3)
                 self.state = GameState.GAME_OVER
                 return
             ## below i check if all the pac-gums are eaten then i move to the next lvl

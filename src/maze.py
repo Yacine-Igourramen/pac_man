@@ -139,6 +139,8 @@ class maze_assets():
         grass_quarters = load_patch_quarters("grass_patch.png")
         shield_path = os.path.join(os.path.dirname(__file__), "shield.png")
         shield_image = pyglet.image.load(shield_path)
+        shield_sh = os.path.join(os.path.dirname(__file__), "shield.shadow.png")
+        shield_shadow = pyglet.image.load(shield_sh)
         shield_offset_x = (size - shield_image.width) // 2
         shield_offset_y = (size - shield_image.height) // 2
         rupee_path = os.path.join(os.path.dirname(__file__), "pacgum_rupee.png")
@@ -239,11 +241,19 @@ class maze_assets():
             for i, cell in enumerate(line):
                 ## here we fill the pac-gums dictionary
                 if (c, i) in self.super_pac_gums:
-                    self.pac_gums[(c, i)] = pyglet.sprite.Sprite(shield_image, 
-                                                                x=w_start + i * size + shield_offset_x,
-                                                                y=h_start + c * size + shield_offset_y,
-                                                                batch=self.main_batch,
-                                                                group=self.maze_group,)
+                    shadow = pyglet.sprite.Sprite(shield_shadow, 
+                                x=w_start + i * size + shield_offset_x + 10,
+                                y=(h_start + c * size + shield_offset_y)-5,
+                                batch=self.main_batch,
+                                group=self.maze_group,)
+                    shadow.color = (100, 100, 100)
+                    shadow.scale = 0.7
+                    self.pac_gums[(c, i)] = [pyglet.sprite.Sprite(shield_image, 
+                                            x=w_start + i * size + shield_offset_x,
+                                            y=h_start + c * size + shield_offset_y,
+                                            batch=self.main_batch,
+                                            group=self.maze_group,),
+                                            shadow]
                 elif (c, i) in randomiser:
                     sp = pyglet.sprite.Sprite(
                         rupee_image,
@@ -253,6 +263,6 @@ class maze_assets():
                         group=self.maze_group,
                     )
                     sp.scale = 1.0
-                    self.pac_gums[(c, i)] = sp
+                    self.pac_gums[(c, i)] = [sp]
                 else:
                     self.pac_gums[(c, i)] = None

@@ -181,7 +181,8 @@ class player():
                 else:
                     self.lvl_score += self.cost_per_gum
                 self.score_obj.text = f"score = {self.score+self.lvl_score}"
-                self.pac_gums[self.cell].delete()
+                for i in self.pac_gums[self.cell]:
+                    i.delete()
                 self.pac_gums[self.cell] = None
                 self.maze[self.cell[0]][self.cell[1]] = self.maze[self.cell[0]][self.cell[1]] ^ 16
 

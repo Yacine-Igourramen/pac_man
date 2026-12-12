@@ -4,6 +4,7 @@ from pyglet import gl
 from pyglet.window import key
 import json
 from maze import maze_assets, GameState
+import time
 from player_class import player
 from pathlib import Path
 import os
@@ -131,7 +132,7 @@ class menu_screen():
             anchor_y="center",
             batch=self.menu_batch,
             group=self.ui_group,
-            color=(170, 170, 170)
+            color=(150, 150, 150)
         )
         self.start_button = button("start", start_button, start_label)
 
@@ -153,7 +154,8 @@ class menu_screen():
             anchor_x="left",
             anchor_y="center",
             batch=self.menu_batch,
-            group=self.ui_group
+            group=self.ui_group,
+            color=(150, 150, 150)
         )
         self.exit_button = button("exit", Exit_button, Exit_label)
 
@@ -175,36 +177,40 @@ class menu_screen():
             anchor_x="left",
             anchor_y="center",
             batch=self.menu_batch,
-            group=self.ui_group
+            group=self.ui_group,
+            color=(150, 150, 150)
         )
         self.leaderboard_button = button("leaderboard", leaderboard_button, leaderboard_label)
 
         self.buttons = [self.exit_button, self.leaderboard_button, self.start_button]
+        txt = "Maze of  \n       Hyrule"
         self.title2 = pyglet.text.Label(
-            text="Maze of Hyrule",
+            text=txt,
             font_name="Jacquard 12",
             font_size=150,
             color=(155, 155, 155, 255),
+            width=900,
             x=margin-3,
-            y=(screen_h//1.3)+3,
+            y=(screen_h//1.5)+3,
             anchor_x='left',
             anchor_y='center',
             align='left',
-            multiline=False,
+            multiline=True,
             batch=self.menu_batch,
             group=self.ui_group
         )
         self.title = pyglet.text.Label(
-            text="Maze of Hyrule",
+            text=txt,
             font_name="Jacquard 12",
             font_size=150,
             color=(255, 255, 255, 255),
+            width=900,
             x=margin,
-            y=screen_h//1.3,
+            y=screen_h//1.5,
             anchor_x='left',
             anchor_y='center',
             align='left',
-            multiline=False,
+            multiline=True,
             batch=self.menu_batch,
             group=self.ui_group
         )
@@ -663,6 +669,24 @@ class character_selection:
             y=self.link.y,
             batch=self.char_sel_batch
         )
+        exit_button = pyglet.shapes.Rectangle(
+            x=screen_w // 100,
+            y=screen_h//100,
+            width=screen_w//10,
+            height=screen_h//8,
+            color=(250, 100, 250),
+            batch=self.char_sel_batch
+        )
+        exit_label = pyglet.text.Label(
+            f"MENU",
+            x=exit_button.x + exit_button.width / 2,
+            y=exit_button.y + exit_button.height / 2,
+            font_size= (screen_h + screen_w)//100,
+            anchor_x="center",
+            anchor_y="center",
+            batch=self.char_sel_batch
+        )
+        self.exit_button = button("menu", exit_button, exit_label)
         # Scale to fit inside the button (90% of its dimensions)
         scale_x = self.link.width / self.player2.width
         scale_y = self.link.height / self.player2.height
@@ -670,6 +694,9 @@ class character_selection:
         self.player2.scale = min(scale_x, scale_y)
         self.link_button = button("link", self.link, self.player2)
         self.buttons = [self.link_button, self.zelda_button]
+
+    def sleep(self, dt):
+        time.sleep(3)
 
     def on_key_press(self, symbol, modifiers, parent):
         if symbol == key.D:
@@ -702,8 +729,10 @@ class character_selection:
                     parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
                     parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.l_grid)
                     parent.state = GameState.PLAYING
+                pyglet.clock.schedule_once(self.sleep, 0.05)
         if symbol == key.ESCAPE:
-            parent.state = GameState.CHARACTER_SELECT
+            parent.game_play = None
+            parent.state = GameState.MENU
 
     def on_mouse_press(self, x, y, button, modifiers, parent):
         if (self.zelda.x <= x <= self.zelda.x + self.zelda.width and
@@ -711,12 +740,19 @@ class character_selection:
             parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
             parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.z_grid)
             parent.state = GameState.PLAYING
+            pyglet.clock.schedule_once(self.sleep, 0.05)
 
         if (self.link.x <= x <= self.link.x + self.link.width and
             self.link.y <= y <= self.link.y + self.link.height):
             parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
             parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.l_grid)
             parent.state = GameState.PLAYING
+            pyglet.clock.schedule_once(self.sleep, 0.05)
+
+        if (self.exit_button.button.x <= x <= self.exit_button.button.x + self.exit_button.button.width and
+            self.exit_button.button.y <= y <= self.exit_button.button.y + self.exit_button.button.height):
+            parent.game_play = None
+            parent.state = GameState.MENU
 
     def on_mouse_motion(self, x, y, dx, dy):
         if (self.zelda.x <= x <= self.zelda.x + self.zelda.width and
@@ -736,3 +772,10 @@ class character_selection:
         else:
             if self.selected == None:
                 self.link.color = (201, 166, 120)
+
+        if (self.exit_button.button.x <= x <= self.exit_button.button.x + self.exit_button.button.width and
+            self.exit_button.button.y <= y <= self.exit_button.button.y + self.exit_button.button.height):
+
+            self.exit_button.button.color = (250, 100, 250)
+        else:
+            self.exit_button.button.color = (200, 50, 200)

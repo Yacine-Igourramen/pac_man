@@ -3,10 +3,10 @@
   "highscore_filename": "highscores.json",
 
   # number of lives the player starts with
-  "lives": 1,
+  "lives": 10,
 
   # total pacgums per level
-  "pacgum": 42,
+  "pacgum": 1,
 
   # score values per item
   "points_per_pacgum": 10,

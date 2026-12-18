@@ -14,6 +14,7 @@ pyglet.font.add_file("src/Micro5-Regular.ttf")
 pyglet.font.add_file("src/Jacquard24-Regular.ttf")
 pyglet.font.add_file("src/jacquard.12.ttf")
 pyglet.font.add_file("src/windows_command_prompt.ttf")
+pyglet.font.add_file("src/determination.ttf")
 BG_COLOR = (40, 73, 60)
 MENU_IMAGE = "menu.png"
 ## (x_min, y_min, x_max, y_max)
@@ -412,6 +413,7 @@ class Pause_screen():
                     parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
                     parent.player.lvl_score = 0
                     parent.player.change_maze(parent.game_play)
+                    parent.ready_timer = 3.0
                     parent.state = GameState.PLAYING
         if symbol == key.ESCAPE:
             parent.game_play = None
@@ -432,6 +434,7 @@ class Pause_screen():
             parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
             parent.player.lvl_score = 0
             parent.player.change_maze(parent.game_play)
+            parent.ready_timer = 3.0
             parent.state = GameState.PLAYING
 
     def on_mouse_motion(self, x, y, dx, dy):
@@ -487,10 +490,21 @@ class Win_screen():
                             anchor_x="center",
                             batch=self.win_batch,
                         )
-        self.score = pyglet.text.Label(text=f"score: 0", font_name=None,font_size=30, color=(255, 255, 255, 255),x=screen_w//2-200,y=screen_h//2-150,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.win_batch)
+        self.score = pyglet.text.Label(text=f"score: 0",
+                                       font_name="windows command prompt",
+                                       font_size=30, color=(255, 255, 255, 255),
+                                       x=screen_w//2-200,
+                                       y=screen_h//2-150,
+                                       width=None,
+                                       height=None,
+                                       anchor_x='left',
+                                       anchor_y='baseline',
+                                       align='left',
+                                       multiline=False,
+                                       batch=self.win_batch)
 
     def update_score(self, score):
-        self.score.text = f"score: {score}"
+        self.score.text = f"SCORE: {score}"
     def on_text(self, text):
         self.player_name += text
         self.name_label.text = self.player_name
@@ -536,7 +550,7 @@ class lose_screen():
         self.score = pyglet.text.Label(text=f"score: 0", font_name=None,font_size=30, color=(255, 255, 255, 255),x=screen_w//2-200,y=screen_h//2-150,width=None,height=None,anchor_x='left',anchor_y='baseline',align='left',multiline=False,batch=self.lose_batch)
 
     def update_score(self, score):
-        self.score.text = f"score: {score}"
+        self.score.text = f"SCORE: {score}"
     def on_text(self, text):
         self.player_name += text
         self.name_label.text = self.player_name
@@ -818,4 +832,4 @@ class character_selection:
                 self.anim = 0
                 self.parent.state = self.where_to
                 if self.where_to == GameState.PLAYING:
-                    pyglet.clock.schedule_once(self.sleep, 0.05)
+                    self.parent.ready_timer = 3.0

@@ -4,6 +4,8 @@ from pyglet.math import Mat4
 import os
 from pyglet.window import key
 from maze import GameState, maze_assets
+import math
+import time
 
 
 ## the player object that hold all the data the player needs to function
@@ -30,8 +32,8 @@ class player():
         self.cost_per_super_gum = costs[1]
         self.cost_per_ghost = costs[2]
         self.score_obj = pyglet.text.Label(
-                            text=f'score = {self.score}',
-                            font_name=None,
+                            text=f'SCORE: {self.score}',
+                            font_name="windows command prompt",
                             font_size=50,
                             italic=False,
                             color=(255, 255, 255, 255),
@@ -46,22 +48,28 @@ class player():
                             batch=self.batch
                         )
         ## ★★★ lives counter indicator on the top right screen
+        hearts_path = os.path.join(os.path.dirname(__file__), "heart_but_big.png")
+        hearts_img = pyglet.image.load(hearts_path)
+        hearts_img.anchor_x=64
+        hearts_img.anchor_y=64
+        self.heart_sprite = pyglet.sprite.Sprite(hearts_img, x=1850, y=1000, batch=self.batch)
         self.lives_obj = pyglet.text.Label(
-                            text=f'lives = {self.health}',
-                            font_name=None,
-                            font_size=50,
+                            text=f'{self.health}x ',
+                            font_name= "determination",
+                            font_size=25,
                             italic=False,
                             color=(255, 255, 255, 255),
-                            x=maze.width - 20,
-                            y=900,
+                            x=maze.width - 120,
+                            y=1050,
                             width=None,
                             height=None,
                             anchor_x='right',
-                            anchor_y='baseline',
+                            anchor_y='top',
                             align='right',
                             multiline=False,
                             batch=self.batch
                         )
+
         ## u changed what's below before so u know
         # ★★★ resting stances (first column for each row):
         # from toop to bottom:
@@ -94,6 +102,10 @@ class player():
             self.object.image = target
 
     ## its in the name of the function
+    ## ★★★ the one place that writes the lives text so it always looks like the first one
+    def update_lives(self):
+        self.lives_obj.text = f'{self.health}x '
+
     def change_maze(self, maze: maze_assets):
         self.direction = None ## we have to stop movement
         self.mid_move = False
@@ -111,9 +123,9 @@ class player():
         self.object.y = self.cord[1] + self.offset
         self.score += self.lvl_score
         self.lvl_score = 0
-        ## ★★★ update lives indicator position for new maze 
+        ## ★★★ update lives indicator position for new maze
         ## why tho?
-        self.score_obj.text = f"score = {self.score+self.lvl_score}"
+        self.score_obj.text = f"SCORE: {self.score+self.lvl_score}"
         self.update_animation(moving=False)
 
     # this function used to be long
@@ -128,7 +140,6 @@ class player():
             self.cell = (self.cell[0], self.cell[1]-1)
         ## ★★★ only delete pacgum if it has not been eaten yet
         if self.pac_gums.get(self.cell) is not None:
-            self.pac_gums[self.cell].delete()
             self.pac_gums[self.cell] = None
             self.maze[self.cell[0]][self.cell[1]] = self.maze[self.cell[0]][self.cell[1]] ^ 16
             if hasattr(self, "super_pac_gums"):
@@ -179,7 +190,7 @@ class player():
                     self.super_pac_gums.discard(self.cell)
                 else:
                     self.lvl_score += self.cost_per_gum
-                self.score_obj.text = f"score = {self.score+self.lvl_score}"
+                self.score_obj.text = f"SCORE: {self.score+self.lvl_score}"
                 for i in self.pac_gums[self.cell]:
                     i.delete()
                 self.pac_gums[self.cell] = None

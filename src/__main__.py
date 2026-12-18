@@ -14,12 +14,14 @@ from screens import menu_screen, Pause_screen, Win_screen, lose_screen, GameStat
 from maze import maze_assets
 BG_COLOR = (40, 73, 60)
 
-# i put ★★★ in front of my comments so theyre easier for u to find and read 👍🏿
+import math
+
+# i put ★★★ in front of my comments so theyre easier for u to find and read >:c
 ## this is the window class
 class GameWindow(pyglet.window.Window):
     def __init__(self, info, conf, leaderboard):
         super().__init__(fullscreen=True, vsync=False)
-        self.state = GameState.MENU
+        self.state = GameState.CHARACTER_SELECT
         self.info = info
         self.lvl = 0
         self.score_file = conf.highscore_filename
@@ -41,7 +43,21 @@ class GameWindow(pyglet.window.Window):
         self.player = None ## the player exists seperately from the maze
         self.collision_threshold = 15 ## ★★★ sensitivity for ghost player contact, higher = more sensitive
         self.lvls_count = len(conf.levels)
+        ## ★★★ READY screen shown before every life, the game is frozen while ready_timer is running
+        self.ready_until = 0.0
+        ready_size = (info[0][2] + info[0][3]) // 40
+        self.ready_label = pyglet.text.Label("READY", font_name="windows command prompt", font_size=ready_size, color=(255, 255, 255, 255), x=info[0][2] // 2, y=info[0][3] // 2, anchor_x='center', anchor_y='center')
         pyglet.clock.schedule_interval(self.update, 1/(info[0][1]*2)) ## the refresh rate 
+
+    ## ★★★ seconds left of the READY freeze, it follows the real clock so slow frames or time.sleep() can't change how long it lasts
+    ## ready_timer = 3.0 starts it
+    @property
+    def ready_timer(self):
+        return max(0.0, self.ready_until - time.monotonic())
+
+    @ready_timer.setter
+    def ready_timer(self, seconds):
+        self.ready_until = time.monotonic() + seconds
 
     ## the function that writes to the window with its 3 options
     def on_draw(self):
@@ -58,6 +74,8 @@ class GameWindow(pyglet.window.Window):
             else:
                 self.player.batch.draw()
                 self.game_play.ghost_batch.draw()
+            if self.ready_timer > 0:
+                self.ready_label.draw()
         elif self.state == GameState.PAUSE:
             self.game_play.main_batch.draw()
             ## ★★★ draw ghosts behind player during supergum or on top during regular targeting
@@ -122,6 +140,8 @@ class GameWindow(pyglet.window.Window):
     ## this is the one that get's called many times a second
     def update(self, dt):
         if self.state == GameState.PLAYING:
+            if self.ready_timer > 0:
+                return
             ## ★★★ update super pacgum timer as in how much it lasts
             if self.player.super_timer > 0:
                 self.player.super_timer = max(0.0, self.player.super_timer - dt)
@@ -135,6 +155,7 @@ class GameWindow(pyglet.window.Window):
                     if g.cooldown_timer > 0:
                         g.cooldown_timer = max(0.0, g.cooldown_timer - dt)
 
+                self.player.heart_sprite.scale = 0.9 + 0.1 * abs(math.cos(math.pi * math.floor(time.time() * 2)/ 2))
                 ## ★★★ move all 4 ghosts smoothly every frame like player
                 red_cell = self.game_play.ghosts[0].cell if self.game_play.ghosts else self.player.cell
                 is_scared = self.player.super_timer > 0
@@ -157,18 +178,22 @@ class GameWindow(pyglet.window.Window):
                         if is_scared:
                             ## ★★★ eat ghost during super pacgum mode
                             self.player.lvl_score += self.player.cost_per_ghost
-                            self.player.score_obj.text = f'score = {self.player.score + self.player.lvl_score}'
+                            self.player.score_obj.text = f'SCORE: {self.player.score + self.player.lvl_score}'
                             g.reset_position()
                             g.cooldown_timer = g.respawn_cooldown
                         else:
                             ## ★★★ decrement lives counter on top right
+                            time.sleep(3)
                             self.player.health -= 1
-                            self.player.lives_obj.text = f'lives = {self.player.health}'
+                            self.player.update_lives()
                             ## ★★★ reset player and all ghosts back to starting positions
+
                             self.player.reset_position()
                             for ghost in self.game_play.ghosts:
                                 ghost.reset_position()
+                            self.ready_timer = 3.0
                             break
+                        time.sleep(3)
             if self.player.health == 0:
                 self.lose.update_score(self.player.score + self.player.lvl_score)
                 time.sleep(3)

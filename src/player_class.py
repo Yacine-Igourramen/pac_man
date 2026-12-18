@@ -27,6 +27,7 @@ class player():
         self.old_cord = (0, 0) ## this is used during movement read the move() function for more info
         self.score = 0 ## looks like the score
         self.lvl_score = 0
+        self.ghosts = maze.ghosts
         self.mid_move = False ## a flag to know if we reached the wanted cell or not yet
         self.cost_per_gum = costs[0]
         self.cost_per_super_gum = costs[1]
@@ -110,6 +111,7 @@ class player():
         self.direction = None ## we have to stop movement
         self.mid_move = False
         self.maze = maze.maze ## we change the maze
+        self.ghosts = maze.ghosts
         self.pac_gums = maze.pac_gums ## the pac_gums too
         self.super_pac_gums = set(getattr(maze, "super_pac_gums", set()))
         self.super_timer = 0.0
@@ -274,3 +276,9 @@ class player():
         ## press p to pause the game
         if symbol == key.P or symbol == key.ESCAPE:
             parent.state = GameState.PAUSE
+        if symbol == key.NUM_0:
+            for i in self.ghosts:
+                i.stop = True
+        if symbol == key.NUM_1:
+            for value in self.pac_gums.keys():
+                self.pac_gums[value] = None

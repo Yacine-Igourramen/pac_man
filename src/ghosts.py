@@ -35,6 +35,7 @@ class Ghost:
         self.scared_speed = DEFAULT_SCARED_SPEED
         self.scared = False
         self.move_accumulator = 0.0
+        self.stop = False
 
         # if starting cell is a solid wall, pick open wall
         if self.maze[self.cell[0]][self.cell[1]] == 15:
@@ -294,6 +295,8 @@ class Ghost:
         red_cell: Tuple[int, int] = None,
         scared: bool = False,
     ) -> None:
+        if self.stop == True:
+            return
         if self.cooldown_timer > 0:
             return
 

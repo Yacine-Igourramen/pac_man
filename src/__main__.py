@@ -167,6 +167,8 @@ class GameWindow(pyglet.window.Window):
                 player_cx = self.player.object.x + self.player.object.width / 2
                 player_cy = self.player.object.y + self.player.object.height / 2
                 for g in self.game_play.ghosts:
+                    if g.stop == True:
+                        break
                     if g.cooldown_timer > 0:
                         continue
                     ghost_cx = g.object.x + g.object.width / 2

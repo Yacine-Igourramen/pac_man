@@ -193,7 +193,6 @@ class GameWindow(pyglet.window.Window):
                                 ghost.reset_position()
                             self.ready_timer = 3.0
                             break
-                        time.sleep(3)
             if self.player.health == 0:
                 self.lose.update_score(self.player.score + self.player.lvl_score)
                 time.sleep(3)

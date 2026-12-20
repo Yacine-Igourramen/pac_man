@@ -43,13 +43,13 @@ class GameWindow(pyglet.window.Window):
         self.player = None ## the player exists seperately from the maze
         self.collision_threshold = 15 ## ★★★ sensitivity for ghost player contact, higher = more sensitive
         self.lvls_count = len(conf.levels)
-        ## ★★★ READY screen shown before every life, the game is frozen while ready_timer is running
+        ## ★★★ RdyF screen shown before every life, the game is frozen while ready_timer is running
         self.ready_until = 0.0
         ready_size = (info[0][2] + info[0][3]) // 40
         self.ready_label = pyglet.text.Label("READY", font_name="windows command prompt", font_size=ready_size, color=(255, 255, 255, 255), x=info[0][2] // 2, y=info[0][3] // 2, anchor_x='center', anchor_y='center')
+        self.ready_label = pyglet.text.Label("READY", font_name="windows command prompt", font_size=ready_size, color=(255, 255, 255, 255), x=info[0][2] // 2, y=info[0][3] // 2, anchor_x='center', anchor_y='center')
         pyglet.clock.schedule_interval(self.update, 1/(info[0][1]*2)) ## the refresh rate 
 
-    ## ★★★ seconds left of the READY freeze, it follows the real clock so slow frames or time.sleep() can't change how long it lasts
     ## ready_timer = 3.0 starts it
     @property
     def ready_timer(self):

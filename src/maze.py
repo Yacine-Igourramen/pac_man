@@ -177,15 +177,15 @@ class maze_assets():
         randomiser = [pos for pos in randomiser if pos not in self.super_pac_gums][:num_pac_gum]
         ## ★★★ 4 ghosts in each corner
         ghost_configs = [
-            ((h_cells - 1, 0), (255, 0, 0, 255), "bfs"),            ## ★★★ top left
-            ((h_cells - 1, w_cells - 1), (255, 184, 255, 255), "greedy"),  ## ★★★ top right
-            ((0, 0), (0, 255, 255, 255), "bfs"),                    ## ★★★ bottom left
-            ((0, w_cells - 1), (255, 184, 82, 255), "bfs"),         ## ★★★ bottom rright
+            ((h_cells - 1, 0), "ghost1.png", "bfs"),         ## ★★★ top left
+            ((h_cells - 1, w_cells - 1), "ghost2.png", "greedy"),  ## ★★★ top right
+            ((0, 0), "ghost3.png", "bfs"),                 ## ★★★ bottom left
+            ((0, w_cells - 1), "ghost4.png", "bfs"),         ## ★★★ bottom rright
         ]
         ## ★★★ list holding all 4 ghosts
         self.ghosts = []
-        for corner, color, algo in ghost_configs:
-            self.ghosts.append(Ghost(corner, self.translator, maze, size, self.ghost_batch, color=color, group=self.ghost_group, algo=algo))
+        for corner, sheet, algo in ghost_configs:
+            self.ghosts.append(Ghost(corner, self.translator, maze, size, self.ghost_batch, image=sheet, group=self.ghost_group, algo=algo))
         for cord in self.translator.values():
             ## we use the same player coordinates to fill the floor of the cell
             self.objects.append(pyglet.sprite.Sprite(image, x=cord[0], y=cord[1], batch=self.main_batch, group=self.floor_group))

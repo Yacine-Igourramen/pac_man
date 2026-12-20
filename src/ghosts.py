@@ -1,5 +1,6 @@
 from collections import deque
 import heapq
+import os
 from typing import Dict, List, Tuple
 import pyglet
 
@@ -18,7 +19,7 @@ class Ghost:
                 maze: List[List[int]],
                 size: int,
                 batch: pyglet.graphics.Batch,
-                color: Tuple[int, int, int, int] = (255, 0, 0, 255),
+                image: str = "ghost1.png",
                 group: pyglet.graphics.Group = None,
                 algo: str = "bfs",
             ) -> None:
@@ -28,7 +29,6 @@ class Ghost:
         self.translator = coordinator
         self.size = size
         self.algo = algo
-        self.base_color = color
         self.respawn_cooldown = DEFAULT_RESPAWN_COOLDOWN
         self.cooldown_timer = 0.0
         self.normal_speed = DEFAULT_NORMAL_SPEED
@@ -51,18 +51,12 @@ class Ghost:
         ## tracks previous position and animation state like player
         self.old_cord = self.cord
         self.mid_move = False
-        self.offset = (size - size // 2) // 2 # for centering them
-
-        # pglet shape for the ghost will replace with a sprite once i finish them too
-        self.object = pyglet.shapes.Rectangle(
-            self.cord[0] + self.offset,
-            self.cord[1] + self.offset,
-            size // 2,
-            size // 2,
-            color=color,
-            batch=batch,
-            group=group,
-        )
+        sheet = pyglet.image.load(os.path.join(os.path.dirname(__file__), "..", "game_assets", image))
+        frames = pyglet.image.ImageGrid(sheet, 1, 5)
+        self.animation = pyglet.image.Animation.from_image_sequence([frames[i] for i in range(4)], duration=0.3, loop=True)
+        self.scared_image = frames[4].get_texture()
+        self.offset = (size - sheet.width // 5) // 2
+        self.object = pyglet.sprite.Sprite(self.animation, x=self.cord[0] + self.offset, y=self.cord[1] + self.offset, batch=batch, group=group)
 
     def set_cord(self) -> None:
         ## save old screen position before updating to new one
@@ -110,7 +104,7 @@ class Ghost:
         self.old_cord = self.cord
         self.object.x = self.cord[0] + self.offset
         self.object.y = self.cord[1] + self.offset
-        self.object.color = self.base_color
+        self.object.image = self.animation
 
     def bfs(self, start: Tuple[int, int], target: Tuple[int, int]) -> Tuple[int, int]:
         """obvious"""
@@ -301,7 +295,9 @@ class Ghost:
             return
 
         self.scared = scared
-        self.object.color = (50, 50, 255, 255) if scared else self.base_color
+        target = self.scared_image if scared else self.animation
+        if self.object.image is not target:
+            self.object.image = target
 
         ## if mid move continue moving smoothly towards target
         if self.mid_move:

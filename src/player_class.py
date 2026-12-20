@@ -53,15 +53,15 @@ class player():
         hearts_img = pyglet.image.load(hearts_path)
         hearts_img.anchor_x=64
         hearts_img.anchor_y=64
-        self.heart_sprite = pyglet.sprite.Sprite(hearts_img, x=1850, y=1000, batch=self.batch)
+        self.heart_sprite = pyglet.sprite.Sprite(hearts_img, x=1860, y=1010, batch=self.batch)
         self.lives_obj = pyglet.text.Label(
                             text=f'{self.health}x ',
                             font_name= "determination",
                             font_size=25,
                             italic=False,
                             color=(255, 255, 255, 255),
-                            x=maze.width - 120,
-                            y=1050,
+                            x=maze.width - 110,
+                            y=1045,
                             width=None,
                             height=None,
                             anchor_x='right',

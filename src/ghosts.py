@@ -52,10 +52,11 @@ class Ghost:
         self.old_cord = self.cord
         self.mid_move = False
         sheet = pyglet.image.load(os.path.join(os.path.dirname(__file__), "..", "game_assets", image))
-        frames = pyglet.image.ImageGrid(sheet, 1, 5)
+        frames = pyglet.image.ImageGrid(sheet, 1, 6).get_texture_sequence()
         self.animation = pyglet.image.Animation.from_image_sequence([frames[i] for i in range(4)], duration=0.3, loop=True)
-        self.scared_image = frames[4].get_texture()
-        self.offset = (size - sheet.width // 5) // 2
+        self.scared_image = frames[4]
+        self.flicker_image = frames[5]
+        self.offset = (size - sheet.width // 6) // 2
         self.object = pyglet.sprite.Sprite(self.animation, x=self.cord[0] + self.offset, y=self.cord[1] + self.offset, batch=batch, group=group)
 
     def set_cord(self) -> None:
@@ -288,6 +289,7 @@ class Ghost:
         player_cell: Tuple[int, int],
         red_cell: Tuple[int, int] = None,
         scared: bool = False,
+        flicker: bool = False,
     ) -> None:
         if self.stop == True:
             return
@@ -295,7 +297,7 @@ class Ghost:
             return
 
         self.scared = scared
-        target = self.scared_image if scared else self.animation
+        target = (self.flicker_image if flicker else self.scared_image) if scared else self.animation
         if self.object.image is not target:
             self.object.image = target
 

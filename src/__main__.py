@@ -160,7 +160,7 @@ class GameWindow(pyglet.window.Window):
                 red_cell = self.game_play.ghosts[0].cell if self.game_play.ghosts else self.player.cell
                 is_scared = self.player.super_timer > 0
                 for g in self.game_play.ghosts:
-                    g.move_ghost(self.player.cell, red_cell=red_cell, scared=is_scared)
+                    g.move_ghost(self.player.cell, red_cell=red_cell, scared=is_scared, flicker=self.player.super_timer < 3 and int(self.player.super_timer * 4) % 2 == 0)
 
                 ## ★★★ check if any ghost touches the player
                 ## i think the game is too fast paced. needs to be slower

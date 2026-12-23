@@ -87,6 +87,7 @@ class player():
         # ★★★ to start game in resting stance (front view)
         self.object = pyglet.sprite.Sprite(self.resting_stances["down"], x=self.cord[0] + self.offset, y=self.cord[1] + self.offset, batch=self.batch)
         self.object.scale = 1
+        self.move_accumulator = 0.0
 
     def update_animation(self, moving=False):
         dir_key = self.direction if self.direction in self.animations else "down"
@@ -122,6 +123,11 @@ class player():
         self.old_cord = self.cord
         self.cord = self.translator[self.cell]
 
+    def set_relative_cord(self):
+        self.old_cord = (self.object.x, self.object.y)
+        self.cord = self.translator[self.cell]
+    
+
     # puts the player in the middle
     def set_player(self):
         self.cell = (len(self.maze)//2, len(self.maze[0])//2) # we devide the maze and if the mid point is a closed cell we move 1 cell to the left
@@ -147,21 +153,25 @@ class player():
 
     ## basically moves the player on the screen by the amount of pixels equal to distance
     def move(self):
-        distance = 1 ## how many pixels to move by each call still needs tweaking
+        self.move_accumulator += 1.2
+        if self.move_accumulator < 1.0:
+            return
+        step = int(self.move_accumulator)
+        self.move_accumulator -= step
 
         x = self.old_cord[0]
         y = self.old_cord[1] ## we save where the player used to be
 
         ## below we move the player basec on where the new location is relative to the old one
         if self.cord[0] > x:
-            x = min(x + distance, self.cord[0]) 
+            x = min(x + step, self.cord[0]) 
         elif self.cord[0] < x:
-            x = max(x - distance, self.cord[0])
+            x = max(x - step, self.cord[0])
 
         if self.cord[1] > y:
-            y = min(y + distance, self.cord[1])
+            y = min(y + step, self.cord[1])
         elif self.cord[1] < y:
-            y = max(y - distance, self.cord[1])
+            y = max(y - step, self.cord[1])
         ## this is why we save the old ones
 
         self.old_cord = (x, y)
@@ -217,13 +227,21 @@ class player():
         if self.mid_move:
             if self.current_move == "up" and self.direction == "down":
                 self.cell = (self.cell[0] - 1, self.cell[1])
-            if self.current_move == "right" and self.direction == "left":
+                self.set_relative_cord()
+                self.update_animation(moving=True)
+            elif self.current_move == "right" and self.direction == "left":
                 self.cell = (self.cell[0], self.cell[1] - 1)
-            if self.current_move == "down" and self.direction == "up":
+                self.set_relative_cord()
+                self.update_animation(moving=True)
+            elif self.current_move == "down" and self.direction == "up":
                 self.cell = (self.cell[0] + 1, self.cell[1])
-            if self.current_move == "left" and self.direction == "right":
+                self.set_relative_cord()
+                self.update_animation(moving=True)
+            elif self.current_move == "left" and self.direction == "right":
                 self.cell = (self.cell[0], self.cell[1] + 1)
-            self.set_cord()
+                self.set_relative_cord()
+                self.update_animation(moving=True)
+            self.current_move = self.direction
             self.move()
             return
         box = self.maze[self.cell[0]][self.cell[1]]

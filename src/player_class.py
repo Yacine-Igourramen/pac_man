@@ -29,6 +29,7 @@ class player():
         self.cost_per_gum = costs[0]
         self.cost_per_super_gum = costs[1]
         self.cost_per_ghost = costs[2]
+        self.current_move = None
         self.score_obj = pyglet.text.Label(
                             text=f'score = {self.score}',
                             font_name=None,
@@ -214,6 +215,15 @@ class player():
     def move_player(self):
         ##if we're mid movement no need to check all of this again
         if self.mid_move:
+            if self.current_move == "up" and self.direction == "down":
+                self.cell = (self.cell[0] - 1, self.cell[1])
+            if self.current_move == "right" and self.direction == "left":
+                self.cell = (self.cell[0], self.cell[1] - 1)
+            if self.current_move == "down" and self.direction == "up":
+                self.cell = (self.cell[0] + 1, self.cell[1])
+            if self.current_move == "left" and self.direction == "right":
+                self.cell = (self.cell[0], self.cell[1] + 1)
+            self.set_cord()
             self.move()
             return
         box = self.maze[self.cell[0]][self.cell[1]]
@@ -246,6 +256,7 @@ class player():
         ## we only set the new coordinates after a movement is valid otherwise we exit
         self.set_cord()
         self.mid_move = True
+        self.current_move = self.direction
         self.update_animation(moving=True)
 
     def on_key_press(self, symbol, modifiers, parent):

@@ -128,11 +128,8 @@ class player():
             self.cell = (self.cell[0], self.cell[1]-1)
         ## ★★★ only delete pacgum if it has not been eaten yet
         if self.pac_gums.get(self.cell) is not None:
-            self.pac_gums[self.cell].delete()
+            self.pac_gums[self.cell][0].delete()
             self.pac_gums[self.cell] = None
-            self.maze[self.cell[0]][self.cell[1]] = self.maze[self.cell[0]][self.cell[1]] ^ 16
-            if hasattr(self, "super_pac_gums"):
-                self.super_pac_gums.discard(self.cell)
 
     ## ★★★ reseting the player to the middle after losing a life i want to add a short "cutsene" to it befor that later
     def reset_position(self):

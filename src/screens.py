@@ -744,11 +744,10 @@ class character_selection:
             self.selected.button.color = (201, 166, 200)
         if symbol == key.ENTER:
             if self.selected is not None:
+                parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
                 if self.selected.name == "zelda":
-                    parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
                     parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.z_grid)
                 elif self.selected.name == "link":
-                    parent.game_play = maze_assets(parent.info[0][0], parent.info[0][1], parent.info[0][2], parent.info[0][3], parent.number_of_gum)
                     parent.player = player(parent.health, maze=parent.game_play, costs=[parent.pac_gum_cost, parent.super_pac_gum_cost, parent.ghost_cost], grid=self.l_grid)
                 self.anim = 2
                 self.where_to = GameState.PLAYING
